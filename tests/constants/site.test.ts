@@ -92,6 +92,13 @@ describe('SITE_BUSINESS_INFO', () => {
     ).toBe(true);
   });
 
+  it('통신판매업 신고번호는 발급된 번호를 표시한다', () => {
+    expect(
+      SITE_BUSINESS_INFO.find(({ label }) => label === '통신판매업 신고번호')
+        ?.value,
+    ).toBe('2026-용인기흥-01998');
+  });
+
   it('사업자 정보의 이메일은 공식 문의 이메일과 같다', () => {
     expect(
       SITE_BUSINESS_INFO.find(({ label }) => label === '이메일')?.value,
