@@ -398,7 +398,7 @@ describe('법적 문서 콘텐츠', () => {
     expect(text).toContain('전송자: 마냑 운영자 나그네랩');
     expect(text).toContain('같은 날 위의 나그네랩으로 이전됩니다');
     expect(text).toContain(
-      '주소: 경기도 용인시 기흥구 서천동로21번길 6-5, 3층 303호',
+      '주소: 경기도 용인시 기흥구 구갈로60번길 9-1, 7층 7053호(구갈동, 라파빌딩)',
     );
     expect(text).toContain('전화번호: 010-8126-6089');
     expect(text).toContain('2026-12-03까지 마이 > 회원 탈퇴로 탈퇴하거나');

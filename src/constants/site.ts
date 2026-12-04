@@ -44,7 +44,7 @@ export const SITE_BUSINESS_INFO = [
   { label: '통신판매업 신고번호', value: '2026-용인기흥-01998' },
   {
     label: '주소',
-    value: '경기도 용인시 기흥구 서천동로21번길 6-5, 3층 303호',
+    value: '경기도 용인시 기흥구 구갈로60번길 9-1, 7층 7053호(구갈동, 라파빌딩)',
   },
   { label: '전화', value: '010-8126-6089' },
   { label: '이메일', value: SITE_CONTACT_EMAIL },
