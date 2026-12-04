@@ -400,7 +400,7 @@ describe('법적 문서 콘텐츠', () => {
     expect(text).toContain(
       '주소: 경기도 용인시 기흥구 구갈로60번길 9-1, 7층 7053호(구갈동, 라파빌딩)',
     );
-    expect(text).toContain('전화번호: 010-8126-6089');
+    expect(text).toContain('전화번호: 0507-1356-6089');
     expect(text).toContain('2026-12-03까지 마이 > 회원 탈퇴로 탈퇴하거나');
     expect(text).not.toContain('사업자 정보는 별도로');
     expect(text).not.toContain('개인 사이드 프로젝트');

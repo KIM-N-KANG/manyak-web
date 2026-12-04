@@ -46,7 +46,7 @@ export const SITE_BUSINESS_INFO = [
     label: '주소',
     value: '경기도 용인시 기흥구 구갈로60번길 9-1, 7층 7053호(구갈동, 라파빌딩)',
   },
-  { label: '전화', value: '010-8126-6089' },
+  { label: '전화', value: '0507-1356-6089' },
   { label: '이메일', value: SITE_CONTACT_EMAIL },
   { label: '호스팅서비스 제공자', value: 'Vercel Inc., Oracle Corporation' },
 ] as const;
