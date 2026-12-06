@@ -444,7 +444,7 @@ describe('법적 문서 콘텐츠', () => {
       'Google Play 구매 토큰을 되돌릴 수 없게 변환한 해시값, App Store 거래 ID',
     );
     expect(text).toContain(
-      'Google Play 구매 토큰 원문: Google Play에 소비 처리를 마치거나 환불로 이프를 회수하면 지체 없이 파기',
+      'Google Play 구매 토큰 원문: Google Play에 소비 처리를 마치거나 더 이상 소비할 필요가 없어지면 지체 없이 파기',
     );
     expect(text).toContain(
       'App Store 결제에는 회원 공개 식별자를, Google Play 결제에는 회원 공개 식별자를 되돌릴 수 없게 변환한 해시값',
