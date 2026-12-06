@@ -126,8 +126,8 @@ describe('법적 문서 콘텐츠', () => {
 
   it('개인정보 처리방침은 확정된 시행일·버전과 법정 항목을 갖는다', () => {
     expect(privacyContent.title).toBe('개인정보 처리방침');
-    expect(privacyContent.effectiveDate).toBe('2026-12-04');
-    expect(privacyContent.version).toBe('v1.12');
+    expect(privacyContent.effectiveDate).toBe('2027-01-07');
+    expect(privacyContent.version).toBe('v1.13');
 
     const headings = privacyContent.sections.map((section) => section.heading);
 
@@ -161,7 +161,7 @@ describe('법적 문서 콘텐츠', () => {
   it('개인정보 처리방침은 웹·Android의 실제 수집 항목과 저장 방식을 고지한다', () => {
     const text = collectText(privacyContent);
 
-    expect(text).toContain('로그인 제공자(Google·Kakao)');
+    expect(text).toContain('로그인 제공자(Google·Kakao와 Apple)');
     expect(text).toContain(
       '소셜 프로필 이름과 사진은 회원 프로필로 저장하지 않습니다',
     );
@@ -225,7 +225,9 @@ describe('법적 문서 콘텐츠', () => {
     expect(text).toContain(
       '판매자가 수집하도록 설정한 경우의 주문자명과 이메일',
     );
-    expect(text).toContain('Kakao 공유, 그로블 결제창, 외부 웹사이트');
+    expect(text).toContain(
+      'Kakao 공유, 그로블 결제창, App Store와 Google Play 결제, 외부 웹사이트',
+    );
     expect(text).toContain(
       '그로블의 판매 관리 화면에서 주문을 확인할 때 그로블로부터 제공받고',
     );
@@ -278,7 +280,7 @@ describe('법적 문서 콘텐츠', () => {
       'Amplitude, Inc.',
       'Functional Software, Inc. (Sentry)',
       'Slack Technologies, LLC',
-      'Google LLC (Google Forms·Sheets, Gmail)',
+      'Google LLC (Google Forms·Sheets, Gmail, Google Cloud Pub/Sub)',
     ]) {
       expect(text).toContain(processor);
     }
@@ -412,7 +414,7 @@ describe('법적 문서 콘텐츠', () => {
     expect(text).toContain(
       'Kakao 로그인은 이메일(필수 동의)과 이용자가 Kakao 동의 화면에서 동의한 경우의 성별과 연령대(선택 동의)',
     );
-    expect(text).toContain('Google 로그인은 제공되는 경우 이메일을');
+    expect(text).toContain('Google과 Apple 로그인은 제공되는 경우 이메일을');
     expect(text).toContain(
       '선택 프로필 정보: 가입 후 이용자가 직접 입력하는 성별과 출생연도(선택)',
     );
@@ -425,6 +427,30 @@ describe('법적 문서 콘텐츠', () => {
     expect(text).toContain(
       '선택 정보(성별, 연령대, 출생연도): 회원 탈퇴 시까지 보유하고, 탈퇴 처리 시 지체 없이 파기',
     );
+  });
+
+  it('개인정보 처리방침은 Apple 로그인과 앱 결제의 처리 항목, 보유기간과 전달 정보를 고지한다', () => {
+    const text = collectText(privacyContent);
+
+    expect(text).toContain(
+      '나의 이메일 가리기를 선택하면 Apple이 만든 중계 이메일 주소',
+    );
+    expect(text).toContain('Apple이 발급한 갱신 토큰을 암호화하여 저장합니다');
+    expect(text).toContain(
+      'Apple 갱신 토큰: 회원 탈퇴 처리 시 Apple에 토큰 철회를 요청하고 지체 없이 파기',
+    );
+    expect(text).toContain('결제 경로(그로블, Google Play, App Store)');
+    expect(text).toContain(
+      'Google Play 구매 토큰을 되돌릴 수 없게 변환한 해시값, App Store 거래 ID',
+    );
+    expect(text).toContain(
+      'Google Play 구매 토큰 원문: Google Play에 소비 처리를 마치거나 환불로 이프를 회수하면 지체 없이 파기',
+    );
+    expect(text).toContain(
+      'App Store 결제에는 회원 공개 식별자를, Google Play 결제에는 회원 공개 식별자를 되돌릴 수 없게 변환한 해시값',
+    );
+    expect(text).toContain('그 범위에서는 수탁자에 포함하지 않습니다');
+    expect(text).toContain('Google Cloud Pub/Sub를 통한 서버 전달');
   });
 
   it('법적 문서와 게스트 동의 문서의 문의처는 공식 문의 이메일과 같다', () => {
