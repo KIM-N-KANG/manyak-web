@@ -129,7 +129,7 @@ describe('법적 문서 콘텐츠', () => {
     expect(privacyContent.effectiveDate).toBe('미정');
     expect(privacyContent.version).toBe('v1.14');
     expect(collectText(privacyContent)).toContain(
-      '이 방침은 시행일 미정부터 시행합니다.',
+      '이 방침의 시행일은 추후 공지합니다.',
     );
     expect(collectText(privacyContent)).toContain('v1.14 (시행일 미정)');
     expect(collectText(privacyContent)).toContain('v1.13 (2026-12-14 시행)');
@@ -213,7 +213,7 @@ describe('법적 문서 콘텐츠', () => {
 
     expect(text).toContain('삭제일부터 1년 후 관련 하위 콘텐츠와 함께 파기');
     expect(text).toContain(
-      '제출일부터 1년 후 서비스 데이터베이스, Slack, Google Forms·Sheets에서 파기',
+      '피드백 본문·이메일·전달 사본(서비스 데이터베이스, Google Forms·Sheets): 제출일부터 1년 후 파기',
     );
     expect(text).toContain('OpenSearch에서 14일 보관 후 삭제');
     expect(text).not.toContain('CloudWatch에서 30일');
@@ -511,13 +511,22 @@ describe('법적 문서 콘텐츠', () => {
       '서비스 운영 알림(가입, 결제와 환불, 피드백, 신고, 검수 보류)과 이용 통계를 위한 IP 주소 기반 접속 국가 추정. 국가 코드만 산출하고 IP 주소는 따로 저장하지 않음',
     );
     expect(text).toContain(
-      '자동 생성·수집 정보: IP 주소, IP 주소로 추정한 국가 코드, 요청의 언어 설정',
+      '자동 생성·수집 정보: IP 주소, IP 주소로 추정한 국가 코드, 요청의 Accept-Language 헤더에서 추출한 언어 코드',
+    );
+    expect(text).toContain(
+      '주문과 제출본의 요청 정보: 결제 주문과 스토리 제출본에 그 요청의 플랫폼, 국가 코드, 언어 코드, 앱 또는 웹 버전을 함께 저장(IP 주소는 저장하지 않음)',
+    );
+    expect(text).toContain(
+      '주문과 제출본의 요청 정보(플랫폼, 국가 코드, 언어 코드, 앱 또는 웹 버전): 해당 주문과 제출본의 보유기간을 따름',
+    );
+    expect(text).toContain(
+      'Slack 운영 알림 사본(가입, 결제와 환불, 피드백, 신고, 검수 보류): 전송일부터 1년 후 Slack에서 파기',
     );
     expect(text).toContain(
       'Slack Technologies, LLC: 운영 알림(새 피드백, 가입, 결제와 환불, 신고, 검수 보류)',
     );
     expect(text).toContain(
-      'Slack Technologies, LLC (미국, privacy@slack.com): 닉네임, 가입 수단, 결제 채널과 상품, 이프 수량과 결제 금액, 결제와 환불 상태, 피드백 본문 앞부분, 신고 사유와 대상 스토리 제목 일부, 플랫폼, 앱 버전, 국가, 언어 / 운영 알림 / 해당 사건 직후 전송 / 전송일부터 1년',
+      'Slack Technologies, LLC (미국, privacy@slack.com): 닉네임 앞 12자, 가입 수단과 재가입 여부, 결제 채널, 상품, 이프 수량, 결제 금액, 결제와 환불 상태, 피드백 본문 앞 30자, 신고 사유와 스토리 제목 앞 20자, 검수 보류의 제출 종류, 사유와 시도 횟수, 플랫폼, 국가 코드, 요청의 Accept-Language 헤더에서 추출한 언어 코드, 앱 또는 웹 버전, 관리자 화면 링크(링크 주소에 회원, 주문, 스토리 또는 제출본의 공개 식별자가 포함되며 알림 본문에는 공개 식별자를 싣지 않음) / 운영 알림 / 해당 사건 직후 전송 / 전송일부터 1년',
     );
 
     const slackTransfer = text
