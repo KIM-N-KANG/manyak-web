@@ -5,7 +5,7 @@ import type {
   StoryDetailResponse,
 } from '@/api/generated/models';
 import { fetchWithTimeout } from '@/lib/fetch-with-timeout';
-import { withWebClientHeaders } from '@/lib/web-client-headers';
+import { withForwardedClientHeaders } from '@/lib/web-client-headers';
 
 /**
  * 메타데이터 생성용 타임아웃. 링크 미리보기 때문에 페이지 응답이 오래 잡히면 안 되므로
@@ -38,7 +38,7 @@ export async function fetchSharedChatForMetadata(
   try {
     const response = await fetchWithTimeout(
       `${baseUrl}${getGetChatShareUrl(shareId)}`,
-      { cache: 'no-store', headers: withWebClientHeaders() },
+      { cache: 'no-store', headers: await withForwardedClientHeaders() },
       METADATA_TIMEOUT_MS,
     );
 
@@ -74,7 +74,7 @@ export async function fetchStoryThumbnailForMetadata(
   try {
     const response = await fetchWithTimeout(
       `${baseUrl}${getGetStoryDetailUrl(storyId)}`,
-      { cache: 'no-store', headers: withWebClientHeaders() },
+      { cache: 'no-store', headers: await withForwardedClientHeaders() },
       METADATA_TIMEOUT_MS,
     );
 
