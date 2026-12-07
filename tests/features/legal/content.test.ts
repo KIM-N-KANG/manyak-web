@@ -124,13 +124,14 @@ describe('법적 문서 콘텐츠', () => {
     expect(text).not.toContain('손해를 배상할 책임이 없습니다');
   });
 
-  it('개인정보 처리방침은 확정된 시행일·버전과 법정 항목을 갖는다', () => {
+  it('개인정보 처리방침은 시행일 확정 전 v1.14 초안의 버전과 법정 항목을 갖는다', () => {
     expect(privacyContent.title).toBe('개인정보 처리방침');
-    expect(privacyContent.effectiveDate).toBe('2026-12-14');
-    expect(privacyContent.version).toBe('v1.13');
+    expect(privacyContent.effectiveDate).toBe('미정');
+    expect(privacyContent.version).toBe('v1.14');
     expect(collectText(privacyContent)).toContain(
-      '이 방침은 2026-12-14부터 시행합니다.',
+      '이 방침은 시행일 미정부터 시행합니다.',
     );
+    expect(collectText(privacyContent)).toContain('v1.14 (시행일 미정)');
     expect(collectText(privacyContent)).toContain('v1.13 (2026-12-14 시행)');
     expect(collectText(privacyContent)).not.toContain('2027-01-07');
 
@@ -501,6 +502,29 @@ describe('법적 문서 콘텐츠', () => {
     expect(text).toContain(
       '웹과 iOS 앱은 로그인 후 필수 동의 시트 마지막의 "[선택] 광고성 알림 수신 동의"',
     );
+  });
+
+  it('개인정보 처리방침은 운영 알림의 Slack 위탁, 국외 이전 항목과 접속 국가 추정을 고지한다', () => {
+    const text = collectText(privacyContent);
+
+    expect(text).toContain(
+      '서비스 운영 알림(가입, 결제와 환불, 피드백, 신고, 검수 보류)과 이용 통계를 위한 IP 주소 기반 접속 국가 추정. 국가 코드만 산출하고 IP 주소는 따로 저장하지 않음',
+    );
+    expect(text).toContain(
+      '자동 생성·수집 정보: IP 주소, IP 주소로 추정한 국가 코드, 요청의 언어 설정',
+    );
+    expect(text).toContain(
+      'Slack Technologies, LLC: 운영 알림(새 피드백, 가입, 결제와 환불, 신고, 검수 보류)',
+    );
+    expect(text).toContain(
+      'Slack Technologies, LLC (미국, privacy@slack.com): 닉네임, 가입 수단, 결제 채널과 상품, 이프 수량과 결제 금액, 결제와 환불 상태, 피드백 본문 앞부분, 신고 사유와 대상 스토리 제목 일부, 플랫폼, 앱 버전, 국가, 언어 / 운영 알림 / 해당 사건 직후 전송 / 전송일부터 1년',
+    );
+
+    const slackTransfer = text
+      .split('\n')
+      .find((line) => line.startsWith('Slack Technologies, LLC (미국'));
+
+    expect(slackTransfer).not.toContain('이메일');
   });
 
   it('법적 문서와 게스트 동의 문서의 문의처는 공식 문의 이메일과 같다', () => {
