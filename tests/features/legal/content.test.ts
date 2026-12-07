@@ -478,6 +478,8 @@ describe('법적 문서 콘텐츠', () => {
       '앱 오류 정보: Android와 iOS 앱에서 Firebase Crashlytics가 수집하는',
     );
     expect(text).toContain('Firebase Crashlytics 앱 오류 수집');
+    expect(text).toContain('iOS 앱의 앱 공급업체 식별자(IDFV)');
+    expect(text).toContain('전달되지 않으면 최대 28일 후 삭제');
     expect(text).toContain('Apple Inc. (미국, apple.com/legal/privacy)');
     expect(text).toContain(
       '기기에 남는 Keychain 로그인 토큰은 앱을 다시 설치해 처음 실행할 때 지웁니다',
