@@ -126,8 +126,13 @@ describe('법적 문서 콘텐츠', () => {
 
   it('개인정보 처리방침은 확정된 시행일·버전과 법정 항목을 갖는다', () => {
     expect(privacyContent.title).toBe('개인정보 처리방침');
-    expect(privacyContent.effectiveDate).toBe('2027-01-07');
+    expect(privacyContent.effectiveDate).toBe('2026-12-14');
     expect(privacyContent.version).toBe('v1.13');
+    expect(collectText(privacyContent)).toContain(
+      '이 방침은 2026-12-14부터 시행합니다.',
+    );
+    expect(collectText(privacyContent)).toContain('v1.13 (2026-12-14 시행)');
+    expect(collectText(privacyContent)).not.toContain('2027-01-07');
 
     const headings = privacyContent.sections.map((section) => section.heading);
 

@@ -10,7 +10,7 @@ import type { LegalDocument } from '../types';
  */
 export const privacyContent: LegalDocument = {
   title: '개인정보 처리방침',
-  effectiveDate: '2027-01-07',
+  effectiveDate: '2026-12-14',
   version: 'v1.13',
   intro:
     '개인정보처리자인 나그네랩(대표 강경현, 이하 "운영자")은 「개인정보 보호법」 등 관련 법령을 준수하며, 마냑 웹, Android 앱과 iOS 앱 이용자의 개인정보를 보호하고 관련 고충을 처리하기 위하여 다음과 같이 개인정보 처리방침을 수립·공개합니다.',
@@ -421,12 +421,12 @@ export const privacyContent: LegalDocument = {
       blocks: [
         {
           type: 'paragraph',
-          text: '이 방침은 2027-01-07부터 시행합니다.',
+          text: '이 방침은 2026-12-14부터 시행합니다.',
         },
         {
           type: 'list',
           items: [
-            'v1.13 (2027-01-07 시행): Apple 로그인의 처리 항목(제공자 계정 식별자, 이메일과 중계 이메일 주소, 암호화한 갱신 토큰), 수집 방법, 목적과 탈퇴 시 토큰 철회와 파기 추가, Google Play와 App Store 앱 결제의 구매 정보, 수집 방법과 구매 토큰 보유기간 반영, 구매와 회원 연결을 위하여 Apple과 Google에 전달하는 회원 공개 식별자와 그 해시값, Apple과 Google의 처리 지위 고지, Google Cloud Pub/Sub의 결제 알림 전달 위탁과 국외 이전 고지, iOS 앱을 적용 서비스에 추가하고 iOS 단말 저장, 푸시 알림과 광고성 정보 수신 동의 고지, Android와 iOS 앱의 Firebase Crashlytics 오류 수집, Firebase Cloud Messaging과 Apple 푸시 알림 서비스의 위탁과 국외 이전 고지, iOS 앱의 Amplitude 앱 공급업체 식별자(IDFV) 전송 고지, Kakao 로그인의 성별과 연령대(선택 동의) 처리 항목 삭제',
+            'v1.13 (2026-12-14 시행): Apple 로그인의 처리 항목(제공자 계정 식별자, 이메일과 중계 이메일 주소, 암호화한 갱신 토큰), 수집 방법, 목적과 탈퇴 시 토큰 철회와 파기 추가, Google Play와 App Store 앱 결제의 구매 정보, 수집 방법과 구매 토큰 보유기간 반영, 구매와 회원 연결을 위하여 Apple과 Google에 전달하는 회원 공개 식별자와 그 해시값, Apple과 Google의 처리 지위 고지, Google Cloud Pub/Sub의 결제 알림 전달 위탁과 국외 이전 고지, iOS 앱을 적용 서비스에 추가하고 iOS 단말 저장, 푸시 알림과 광고성 정보 수신 동의 고지, Android와 iOS 앱의 Firebase Crashlytics 오류 수집, Firebase Cloud Messaging과 Apple 푸시 알림 서비스의 위탁과 국외 이전 고지, iOS 앱의 Amplitude 앱 공급업체 식별자(IDFV) 전송 고지, Kakao 로그인의 성별과 연령대(선택 동의) 처리 항목 삭제',
             'v1.12 (2026-12-04 시행): 개인정보처리자, 개인정보 보호책임자와 광고성 정보 전송자를 사업자 나그네랩(대표 강경현)으로 변경하고 개인정보 이전과 이전받는 자의 주소와 연락처, 거부 방법 안내, 사업자 정보 미등록 문구 삭제, 문의처 이메일을 contact@manyak.app으로 변경하고 Cloudflare의 이메일 전달 위탁과 국외 이전 고지, Kakao 로그인의 이메일(필수 동의)과 성별, 연령대(선택 동의), 가입 후 직접 입력하는 성별과 출생연도(선택)의 처리 항목, 목적과 보유기간 추가',
             'v1.11 (2026-12-02 시행): 유상 이프 구매 정보와 그로블에서 제공받는 구매자 정보, 이메일 문의와 요청 정보의 처리 항목, 목적과 수집 방법 반영, 전자상거래 거래기록의 법정 보존 기간과 이메일 문의의 보유기간 반영, 문의처 이메일(Gmail)의 위탁과 국외 이전 고지, 그로블 결제창으로 전달하는 주문 식별자와 그로블의 처리 지위 고지, 만 14세 미만 정보 삭제의 거래기록 보존 예외 추가, 유상 결제 기능이 없다는 문구 삭제',
             'v1.10 (2026-11-24 시행): 운영 서버를 일본 오사카 리전(Oracle Cloud Infrastructure)으로 이전, 이미지 파일과 데이터베이스 백업 저장을 Cloudflare로 이전, Vercel 처리 리전 변경 반영, 애플리케이션 로그 보관 기간에서 CloudWatch 제외',
