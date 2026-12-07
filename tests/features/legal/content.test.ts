@@ -108,8 +108,10 @@ describe('법적 문서 콘텐츠', () => {
       '청약철회와 환불의 요건은 결제 경로와 관계없이 같고, 요청 절차만 결제 경로에 따라 다릅니다',
     );
     expect(text).toContain(
-      '앱에서는 앱 마켓 수수료가 반영되어 같은 상품에 웹보다 높은 가격이 적용됩니다',
+      '앱에서는 앱 마켓 수수료가 반영되어 웹과 가격이 다를 수 있습니다',
     );
+    expect(text).not.toContain('웹보다 높은 가격');
+    expect(text).not.toContain('웹의 이프 충전 화면에 표시된 가격으로 구매');
     expect(text).toContain(
       '그로블, Google Play 또는 App Store에서 결제 완료를 확인한 뒤 이프를 적립합니다',
     );
