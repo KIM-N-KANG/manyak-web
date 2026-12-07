@@ -200,7 +200,7 @@ export const privacyContent: LegalDocument = {
             'Amplitude, Inc. (미국, privacy@amplitude.com): 기기 식별자, 로그인한 경우 회원 공개 식별자, 세션·유입·페이지 조회·기능 이용 이벤트와 기기 정보(입력 원문 제외) / 서비스 이용 분석 / 서비스 이용 이벤트 발생 시 전송 / 수집일부터 최대 1년',
             'Functional Software, Inc. (미국, sentry.io/privacy): IP·쿠키·URL·기기·브라우저 정보, 오류·성능 맥락, 마스킹된 화면 구조와 상호작용(입력 원문은 기본 마스킹) / 오류 모니터링·재현 / 표본 세션 또는 오류 발생 시 전송 / 수집일부터 최대 1년',
             'Slack Technologies, LLC (미국, privacy@slack.com): 피드백 본문·선택 이메일·플랫폼·앱 버전 / 운영 알림과 문의 처리 / 피드백 제출 직후 전송 / 제출일부터 1년',
-            'Google LLC (미국, policies.google.com/privacy): 피드백 본문·선택 이메일·플랫폼·앱 버전 / Google Forms·Sheets 피드백 보관·관리 / 피드백 제출 직후 전송 / 제출일부터 1년. 문의처 이메일로 받은 권리 행사, 청약철회와 환불 요청의 발신 이메일 주소와 요청 내용, 확인 자료 / Gmail 수신과 보관 / 이용자가 이메일을 보낼 때 전송 / 제4항의 이메일 문의와 요청 정보 보유기간까지. Google Play 결제 알림의 구매 토큰, 주문 ID 등 알림 정보 / Google Cloud Pub/Sub를 통한 서버 전달 / 앱 결제나 환불이 발생할 때 전송 / 전달 처리와 제공자 정책에 따른 기간까지',
+            'Google LLC (미국, policies.google.com/privacy): 피드백 본문·선택 이메일·플랫폼·앱 버전 / Google Forms·Sheets 피드백 보관·관리 / 피드백 제출 직후 전송 / 제출일부터 1년. 문의처 이메일로 받은 권리 행사, 청약철회와 환불 요청의 발신 이메일 주소와 요청 내용, 확인 자료 / Gmail 수신과 보관 / 이용자가 이메일을 보낼 때 전송 / 제4항의 이메일 문의와 요청 정보 보유기간까지. Google Play 결제 알림의 구매 토큰, 주문 ID 등 알림 정보 / Google Cloud Pub/Sub를 통한 서버 전달 / 앱 결제나 환불이 발생할 때 전송 / 서버가 받으면 즉시, 서버로 전달되지 않으면 최대 7일 후 삭제',
           ],
         },
         {

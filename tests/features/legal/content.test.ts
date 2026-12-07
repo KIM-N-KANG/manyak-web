@@ -451,6 +451,9 @@ describe('법적 문서 콘텐츠', () => {
     );
     expect(text).toContain('그 범위에서는 수탁자에 포함하지 않습니다');
     expect(text).toContain('Google Cloud Pub/Sub를 통한 서버 전달');
+    expect(text).toContain(
+      '서버가 받으면 즉시, 서버로 전달되지 않으면 최대 7일 후 삭제',
+    );
   });
 
   it('법적 문서와 게스트 동의 문서의 문의처는 공식 문의 이메일과 같다', () => {
