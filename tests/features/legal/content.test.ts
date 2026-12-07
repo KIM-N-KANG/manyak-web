@@ -193,7 +193,7 @@ describe('법적 문서 콘텐츠', () => {
   it('개인정보 처리방침은 웹 브라우저 푸시와 브라우저 저장 항목을 Android와 함께 고지한다', () => {
     const text = collectText(privacyContent);
 
-    expect(text).toContain('알림 정보(Android 앱·웹 브라우저)');
+    expect(text).toContain('알림 정보(Android 앱, iOS 앱과 웹 브라우저)');
     expect(text).toContain('웹 브라우저(홈 화면 설치본 포함)의 푸시 알림');
     expect(text).toContain('"[선택] 광고성 알림 수신 동의"');
     expect(text).toContain('앱·웹 화면에서 전송자, 의사 표시 일시, 처리 내용');
@@ -280,7 +280,8 @@ describe('법적 문서 콘텐츠', () => {
       'Amplitude, Inc.',
       'Functional Software, Inc. (Sentry)',
       'Slack Technologies, LLC',
-      'Google LLC (Google Forms·Sheets, Gmail, Google Cloud Pub/Sub)',
+      'Google LLC (Google Forms·Sheets, Gmail, Google Cloud Pub/Sub, Firebase)',
+      'Apple Inc.: iOS 앱 푸시 알림 전달',
     ]) {
       expect(text).toContain(processor);
     }
@@ -453,6 +454,36 @@ describe('법적 문서 콘텐츠', () => {
     expect(text).toContain('Google Cloud Pub/Sub를 통한 서버 전달');
     expect(text).toContain(
       '서버가 받으면 즉시, 서버로 전달되지 않으면 최대 7일 후 삭제',
+    );
+  });
+
+  it('개인정보 처리방침은 iOS 앱의 적용, 단말 저장, 푸시와 앱 오류 수집을 고지한다', () => {
+    const text = collectText(privacyContent);
+
+    expect(privacyContent.intro).toContain(
+      '마냑 웹, Android 앱과 iOS 앱 이용자',
+    );
+    expect(text).toContain('적용 서비스: 마냑 웹 서비스, Android 앱과 iOS 앱');
+    expect(text).toContain(
+      '이 기기에서만 쓸 수 있게 Keychain에 저장한 로그인 토큰',
+    );
+    expect(text).toContain('iOS 앱은 알림 외의 권한을 요청하지 않습니다');
+    expect(text).toContain(
+      'iOS 앱은 광고 식별자(IDFA)를 수집하지 않고 앱 추적 허용을 요청하지 않습니다',
+    );
+    expect(text).toContain(
+      'iOS 앱은 Meta SDK와 광고 식별자를 사용하지 않습니다',
+    );
+    expect(text).toContain(
+      '앱 오류 정보: Android와 iOS 앱에서 Firebase Crashlytics가 수집하는',
+    );
+    expect(text).toContain('Firebase Crashlytics 앱 오류 수집');
+    expect(text).toContain('Apple Inc. (미국, apple.com/legal/privacy)');
+    expect(text).toContain(
+      '기기에 남는 Keychain 로그인 토큰은 앱을 다시 설치해 처음 실행할 때 지웁니다',
+    );
+    expect(text).toContain(
+      '웹과 iOS 앱은 로그인 후 필수 동의 시트 마지막의 "[선택] 광고성 알림 수신 동의"',
     );
   });
 
