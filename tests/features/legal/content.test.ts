@@ -409,12 +409,10 @@ describe('법적 문서 콘텐츠', () => {
     expect(text).not.toContain('개인 사이드 프로젝트');
   });
 
-  it('개인정보 처리방침은 Kakao 이메일 필수 동의와 성별, 연령대, 출생연도 선택 수집을 항목, 목적, 보유기간으로 고지한다', () => {
+  it('개인정보 처리방침은 Kakao 이메일 필수 동의와 성별, 출생연도 선택 수집을 항목, 목적, 보유기간으로 고지한다', () => {
     const text = collectText(privacyContent);
 
-    expect(text).toContain(
-      'Kakao 로그인은 이메일(필수 동의)과 이용자가 Kakao 동의 화면에서 동의한 경우의 성별과 연령대(선택 동의)',
-    );
+    expect(text).toContain('Kakao 로그인은 이메일(필수 동의)을 제공받습니다');
     expect(text).toContain('Google과 Apple 로그인은 제공되는 경우 이메일을');
     expect(text).toContain(
       '선택 프로필 정보: 가입 후 이용자가 직접 입력하는 성별과 출생연도(선택)',
@@ -426,8 +424,19 @@ describe('법적 문서 콘텐츠', () => {
       '서비스 이용 통계·분석, 서비스 개선과 맞춤 콘텐츠 추천',
     );
     expect(text).toContain(
-      '선택 정보(성별, 연령대, 출생연도): 회원 탈퇴 시까지 보유하고, 탈퇴 처리 시 지체 없이 파기',
+      '선택 정보(성별, 출생연도): 회원 탈퇴 시까지 보유하고, 탈퇴 처리 시 지체 없이 파기',
     );
+    expect(text).toContain('성별과 출생연도는 선택 항목이며');
+    expect(text).toContain(
+      'Kakao 로그인의 성별과 연령대(선택 동의) 처리 항목 삭제',
+    );
+
+    const currentBody = text
+      .split('\n')
+      .filter((line) => !line.startsWith('v1.'))
+      .join('\n');
+
+    expect(currentBody).not.toContain('연령대');
   });
 
   it('개인정보 처리방침은 Apple 로그인과 앱 결제의 처리 항목, 보유기간과 전달 정보를 고지한다', () => {
