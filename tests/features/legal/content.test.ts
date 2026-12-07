@@ -21,8 +21,8 @@ function collectText(doc: LegalDocument): string {
 describe('법적 문서 콘텐츠', () => {
   it('약관은 확정된 시행일·버전과 주요 조항을 갖는다', () => {
     expect(termsContent.title).toBe('서비스 이용약관');
-    expect(termsContent.effectiveDate).toBe('2026-12-25');
-    expect(termsContent.version).toBe('v1.5');
+    expect(termsContent.effectiveDate).toBe('2027-01-07');
+    expect(termsContent.version).toBe('v1.6');
 
     const headings = termsContent.sections.map((section) => section.heading);
 
@@ -51,7 +51,8 @@ describe('법적 문서 콘텐츠', () => {
     expect(text).not.toContain('사업자 등록을 하지 않은');
     expect(text).not.toContain('사이드 프로젝트');
     expect(text).toContain('만 14세 이상');
-    expect(text).toContain('Google 또는 Kakao');
+    expect(text).toContain('Google, Kakao 또는 Apple');
+    expect(text).toContain('웹, Android 앱과 iOS 앱을 통해 제공하는');
     expect(text).toContain('계정당 1회');
     expect(text).not.toContain('유상 구매 기능을 제공하지 않습니다');
     expect(text).toContain('부여일로부터 30일, 유상 이프는 적립일로부터 5년');
@@ -67,7 +68,9 @@ describe('법적 문서 콘텐츠', () => {
     expect(text).toContain(
       '그로블은 통신판매중개자이고 유상 이프의 판매자는 운영자',
     );
-    expect(text).toContain('Android 앱에서는 유상 이프를 구매할 수 없습니다');
+    expect(text).not.toContain(
+      'Android 앱에서는 유상 이프를 구매할 수 없습니다',
+    );
     expect(text).toContain('보너스 이프는 기본 이프와 함께 하나의 구매분');
     expect(text).toContain(
       '7일 이내이고 해당 구매분의 이프를 전혀 사용하지 않은 경우',
@@ -93,6 +96,38 @@ describe('법적 문서 콘텐츠', () => {
     );
     expect(text).not.toContain('제4항의 기간');
     expect(text).not.toContain('무료·시험적 서비스의 특성상');
+  });
+
+  it('약관은 앱 결제 경로, 앱 가격, 앱 구매분의 청약철회와 부정 환불을 고지한다', () => {
+    const text = collectText(termsContent);
+
+    expect(text).toContain(
+      '웹에서는 그로블(운영 주체 리에종)의 결제창에서, Android 앱에서는 Google Play 결제로, iOS 앱에서는 App Store 결제로 결제합니다',
+    );
+    expect(text).toContain(
+      '이 조의 청약철회와 환불은 결제 경로와 관계없이 적용됩니다',
+    );
+    expect(text).toContain(
+      '앱에서는 앱 마켓 수수료가 반영되어 같은 상품에 웹보다 높은 가격이 적용되며',
+    );
+    expect(text).toContain(
+      '그로블, Google Play 또는 App Store에서 결제 완료를 확인한 뒤 이프를 적립합니다',
+    );
+    expect(text).toContain(
+      'Google Play 또는 App Store의 환불 절차로 요청하거나 문의처(제16조) 이메일로 요청할 수 있습니다',
+    );
+    expect(text).toContain(
+      '해당 앱 마켓에 대금 지급의 정지나 취소를 요청하는 등 「전자상거래 등에서의 소비자보호에 관한 법률」에 따른 조치를 합니다',
+    );
+    expect(text).toContain(
+      '앱 마켓의 환불 처리는 해당 앱 마켓의 정책을 따릅니다',
+    );
+    expect(text).toContain(
+      '해당 구매분의 이프 중 남은 이프를 잔액에서 회수합니다',
+    );
+    expect(text).toContain(
+      '부당하게 환불받은 금액을 회원에게 청구하거나 그에 해당하는 이프를 회원이 보유한 이프에서 회수할 수 있습니다',
+    );
   });
 
   it('약관은 개정 공지의 간주 동의와 시행 전 구매분의 경과 규정을 둔다', () => {
@@ -376,12 +411,16 @@ describe('법적 문서 콘텐츠', () => {
     expect(text).not.toContain('CloudWatch');
   });
 
-  it('약관은 운영자 변경 조항만 2026-12-04에 먼저 시행하고 기존 계약의 승계를 고지한다', () => {
+  it('약관은 2026-12-04 운영자 변경에 따른 기존 계약의 승계와 시행 전 구매분 경과 규정을 유지한다', () => {
     const text = collectText(termsContent);
 
     expect(text).toContain('나그네랩(대표 강경현, 이하 "운영자")');
+    expect(text).toContain('이 약관은 2027-01-07부터 시행합니다.');
     expect(text).toContain(
-      '운영자를 나그네랩으로 바꾸는 제1조, 제3조, 제16조와 다음 문단의 승계 규정은 2026-12-04부터 시행',
+      '2026-12-04 전에 개인 운영자 강동우(팀명 "김앤강")와 맺은 이용계약',
+    );
+    expect(text).toContain(
+      '제1조, 제3조, 제16조와 운영자 승계 규정은 2026-12-04 시행',
     );
     expect(text).toContain('같은 날 나그네랩이 이어받습니다');
     expect(text).toContain('마이 화면 하단에서 확인할 수 있습니다');
