@@ -6,6 +6,7 @@
  */
 import { ensureFreshAccessToken } from '@/lib/auth/backend-session';
 import { SESSION_EXPIRED_HEADER } from '@/lib/auth/session-expiry';
+import { withWebClientHeaders } from '@/lib/web-client-headers';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -88,13 +89,14 @@ const buildTargetUrl = (requestUrl: string, apiBaseUrl: string) => {
 };
 
 /**
- * 프록시 전달용 요청 초기화 객체를 생성한다(호스트·쿠키 헤더 제거, 본문 복사).
+ * 프록시 전달용 요청 초기화 객체를 생성한다(호스트·쿠키 헤더 제거, 웹 플랫폼과 버전 헤더 설정, 본문 복사).
  *
  * @param request 원본 요청
  * @returns fetch에 전달할 RequestInit 객체
  */
 const createProxyRequestInit = async (request: Request) => {
-  const headers = new Headers(request.headers);
+  // 브라우저가 붙인 플랫폼과 버전 헤더는 웹 값으로 덮어써 앱으로 위조하지 못하게 한다.
+  const headers = withWebClientHeaders(request.headers);
   const method = request.method.toUpperCase();
 
   headers.delete('host');

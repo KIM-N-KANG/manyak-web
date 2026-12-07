@@ -13,6 +13,7 @@ import type {
   StorySummaryResponse,
 } from '@/api/generated/models';
 import { fetchWithTimeout } from '@/lib/fetch-with-timeout';
+import { withWebClientHeaders } from '@/lib/web-client-headers';
 
 /**
  * 서버 렌더·메타데이터·사이트맵용 타임아웃. 첫 응답(TTFB)에 얹히는 시간이므로
@@ -52,7 +53,10 @@ async function fetchPublicOnServer<T>(path: string): Promise<T | null> {
       // 홈이 요청마다 서버 렌더돼 탭 이동마다 백엔드를 기다렸고, 재검증 fetch로 바꾸면 동적
       // API가 없는 홈은 60초 ISR 정적 페이지가 돼 CDN·라우터 캐시에서 즉시 열린다.
       // 사이트맵(force-dynamic)·상세 메타데이터도 같은 캐시를 써 최대 60초 늦은 목록을 본다.
-      { next: { revalidate: SERVER_FETCH_REVALIDATE_SECONDS } },
+      {
+        headers: withWebClientHeaders(),
+        next: { revalidate: SERVER_FETCH_REVALIDATE_SECONDS },
+      },
       SERVER_FETCH_TIMEOUT_MS,
     );
 
@@ -142,7 +146,7 @@ export const fetchOriginalStoryOnServer = cache(async (id: string) => {
   try {
     const response = await fetchWithTimeout(
       `${baseUrl}${getGetStoryDetailUrl(id)}`,
-      { cache: 'no-store' },
+      { cache: 'no-store', headers: withWebClientHeaders() },
       SERVER_FETCH_TIMEOUT_MS,
     );
 

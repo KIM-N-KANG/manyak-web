@@ -16,6 +16,7 @@ import type {
 } from '@/api/generated/models';
 import { SocialReauthRequestProvider } from '@/api/generated/models';
 import { fetchWithTimeout } from '@/lib/fetch-with-timeout';
+import { withWebClientHeaders } from '@/lib/web-client-headers';
 import { DEVICE_ID_HEADER } from '@/observability/analytics/amplitude-identity';
 
 import { LINK_CODE_HEADER } from './link-header';
@@ -69,6 +70,7 @@ const requestBackend = async <T>(
 ): Promise<T> => {
   const response = await fetchWithTimeout(`${resolveApiBaseUrl()}${path}`, {
     ...init,
+    headers: withWebClientHeaders(init.headers),
     cache: 'no-store',
   });
 
