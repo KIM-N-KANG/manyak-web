@@ -172,6 +172,43 @@ describe('api proxy route', () => {
     expect(new Headers(capturedRequest.init.headers).has('cookie')).toBe(false);
   });
 
+  it('브라우저가 붙인 플랫폼과 버전 헤더를 웹 값으로 덮어써 함께 전달한다', async () => {
+    const originalFetch = globalThis.fetch;
+    const previousApiBaseUrl = process.env.API_BASE_URL;
+    let capturedRequest!: { url: unknown; init: RequestInit };
+
+    vi.stubEnv('NEXT_PUBLIC_APP_VERSION', '0.10.7');
+    process.env.API_BASE_URL = 'http://backend.test';
+    globalThis.fetch = async (url, init) => {
+      capturedRequest = { url, init: init ?? {} };
+
+      return new Response('{}', { status: 200 });
+    };
+
+    try {
+      await route.POST(
+        new Request('http://localhost:3000/api/v1/feedback', {
+          method: 'POST',
+          headers: {
+            'X-Manyak-Platform': 'ios',
+            'X-Manyak-App-Version': '0.0.1',
+          },
+          body: '{}',
+        }),
+        routeContext(['v1', 'feedback']),
+      );
+    } finally {
+      globalThis.fetch = originalFetch;
+      process.env.API_BASE_URL = previousApiBaseUrl;
+      vi.unstubAllEnvs();
+    }
+
+    const headers = new Headers(capturedRequest.init.headers);
+
+    expect(headers.get('X-Manyak-Platform')).toBe('web');
+    expect(headers.get('X-Manyak-App-Version')).toBe('0.10.7');
+  });
+
   it('injects Authorization: Bearer for authenticated sessions', async () => {
     const originalFetch = globalThis.fetch;
     const previousApiBaseUrl = process.env.API_BASE_URL;

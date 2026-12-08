@@ -191,7 +191,9 @@ describe('fetchOriginalStoryOnServer', () => {
       'https://backend.example.com/api/v1/stories/orig',
     );
     expect(fetchMock.mock.calls[1][1]).toMatchObject({ cache: 'no-store' });
-    expect(fetchMock.mock.calls[1][1]).not.toHaveProperty('headers');
+    expect(
+      new Headers(fetchMock.mock.calls[1][1].headers).has('authorization'),
+    ).toBe(false);
   });
 
   it.each([[], null])(
