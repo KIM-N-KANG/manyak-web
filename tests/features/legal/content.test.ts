@@ -126,8 +126,18 @@ describe('법적 문서 콘텐츠', () => {
 
   it('개인정보 처리방침은 확정된 시행일·버전과 법정 항목을 갖는다', () => {
     expect(privacyContent.title).toBe('개인정보 처리방침');
-    expect(privacyContent.effectiveDate).toBe('2026-12-04');
-    expect(privacyContent.version).toBe('v1.12');
+    expect(privacyContent.effectiveDate).toBe('2026-12-14');
+    expect(privacyContent.version).toBe('v1.13');
+    expect(collectText(privacyContent)).toContain(
+      '이 방침은 2026-12-14부터 시행합니다.',
+    );
+    expect(collectText(privacyContent)).toContain('v1.13 (2026-12-14 시행)');
+    expect(collectText(privacyContent)).toContain(
+      'Slack 운영 알림의 위탁과 국외 이전 범위를 가입, 결제와 환불, 신고, 검수 보류로 확대, IP 주소 기반 접속 국가 추정 추가, 결제 주문과 스토리 제출본에 요청 정보(플랫폼, 국가 코드, 언어 코드, 앱 또는 웹 버전) 저장 추가',
+    );
+    expect(collectText(privacyContent)).not.toContain('v1.14');
+    expect(collectText(privacyContent)).not.toContain('시행일 미정');
+    expect(collectText(privacyContent)).not.toContain('2027-01-07');
 
     const headings = privacyContent.sections.map((section) => section.heading);
 
@@ -161,7 +171,7 @@ describe('법적 문서 콘텐츠', () => {
   it('개인정보 처리방침은 웹·Android의 실제 수집 항목과 저장 방식을 고지한다', () => {
     const text = collectText(privacyContent);
 
-    expect(text).toContain('로그인 제공자(Google·Kakao)');
+    expect(text).toContain('로그인 제공자(Google·Kakao와 Apple)');
     expect(text).toContain(
       '소셜 프로필 이름과 사진은 회원 프로필로 저장하지 않습니다',
     );
@@ -193,7 +203,7 @@ describe('법적 문서 콘텐츠', () => {
   it('개인정보 처리방침은 웹 브라우저 푸시와 브라우저 저장 항목을 Android와 함께 고지한다', () => {
     const text = collectText(privacyContent);
 
-    expect(text).toContain('알림 정보(Android 앱·웹 브라우저)');
+    expect(text).toContain('알림 정보(Android 앱, iOS 앱과 웹 브라우저)');
     expect(text).toContain('웹 브라우저(홈 화면 설치본 포함)의 푸시 알림');
     expect(text).toContain('"[선택] 광고성 알림 수신 동의"');
     expect(text).toContain('앱·웹 화면에서 전송자, 의사 표시 일시, 처리 내용');
@@ -207,7 +217,7 @@ describe('법적 문서 콘텐츠', () => {
 
     expect(text).toContain('삭제일부터 1년 후 관련 하위 콘텐츠와 함께 파기');
     expect(text).toContain(
-      '제출일부터 1년 후 서비스 데이터베이스, Slack, Google Forms·Sheets에서 파기',
+      '피드백 본문·이메일·전달 사본(서비스 데이터베이스, Google Forms·Sheets): 제출일부터 1년 후 파기',
     );
     expect(text).toContain('OpenSearch에서 14일 보관 후 삭제');
     expect(text).not.toContain('CloudWatch에서 30일');
@@ -225,7 +235,9 @@ describe('법적 문서 콘텐츠', () => {
     expect(text).toContain(
       '판매자가 수집하도록 설정한 경우의 주문자명과 이메일',
     );
-    expect(text).toContain('Kakao 공유, 그로블 결제창, 외부 웹사이트');
+    expect(text).toContain(
+      'Kakao 공유, 그로블 결제창, App Store와 Google Play 결제, 외부 웹사이트',
+    );
     expect(text).toContain(
       '그로블의 판매 관리 화면에서 주문을 확인할 때 그로블로부터 제공받고',
     );
@@ -278,7 +290,8 @@ describe('법적 문서 콘텐츠', () => {
       'Amplitude, Inc.',
       'Functional Software, Inc. (Sentry)',
       'Slack Technologies, LLC',
-      'Google LLC (Google Forms·Sheets, Gmail)',
+      'Google LLC (Google Forms·Sheets, Gmail, Google Cloud Pub/Sub, Firebase)',
+      'Apple Inc.: iOS 앱 푸시 알림 전달',
     ]) {
       expect(text).toContain(processor);
     }
@@ -406,13 +419,11 @@ describe('법적 문서 콘텐츠', () => {
     expect(text).not.toContain('개인 사이드 프로젝트');
   });
 
-  it('개인정보 처리방침은 Kakao 이메일 필수 동의와 성별, 연령대, 출생연도 선택 수집을 항목, 목적, 보유기간으로 고지한다', () => {
+  it('개인정보 처리방침은 Kakao 이메일 필수 동의와 성별, 출생연도 선택 수집을 항목, 목적, 보유기간으로 고지한다', () => {
     const text = collectText(privacyContent);
 
-    expect(text).toContain(
-      'Kakao 로그인은 이메일(필수 동의)과 이용자가 Kakao 동의 화면에서 동의한 경우의 성별과 연령대(선택 동의)',
-    );
-    expect(text).toContain('Google 로그인은 제공되는 경우 이메일을');
+    expect(text).toContain('Kakao 로그인은 이메일(필수 동의)을 제공받습니다');
+    expect(text).toContain('Google과 Apple 로그인은 제공되는 경우 이메일을');
     expect(text).toContain(
       '선택 프로필 정보: 가입 후 이용자가 직접 입력하는 성별과 출생연도(선택)',
     );
@@ -423,8 +434,111 @@ describe('법적 문서 콘텐츠', () => {
       '서비스 이용 통계·분석, 서비스 개선과 맞춤 콘텐츠 추천',
     );
     expect(text).toContain(
-      '선택 정보(성별, 연령대, 출생연도): 회원 탈퇴 시까지 보유하고, 탈퇴 처리 시 지체 없이 파기',
+      '선택 정보(성별, 출생연도): 회원 탈퇴 시까지 보유하고, 탈퇴 처리 시 지체 없이 파기',
     );
+    expect(text).toContain('성별과 출생연도는 선택 항목이며');
+    expect(text).toContain(
+      'Kakao 로그인의 성별과 연령대(선택 동의) 처리 항목 삭제',
+    );
+
+    const currentBody = text
+      .split('\n')
+      .filter((line) => !line.startsWith('v1.'))
+      .join('\n');
+
+    expect(currentBody).not.toContain('연령대');
+  });
+
+  it('개인정보 처리방침은 Apple 로그인과 앱 결제의 처리 항목, 보유기간과 전달 정보를 고지한다', () => {
+    const text = collectText(privacyContent);
+
+    expect(text).toContain(
+      '나의 이메일 가리기를 선택하면 Apple이 만든 중계 이메일 주소',
+    );
+    expect(text).toContain('Apple이 발급한 갱신 토큰을 암호화하여 저장합니다');
+    expect(text).toContain(
+      'Apple 갱신 토큰: 회원 탈퇴 처리 시 Apple에 토큰 철회를 요청하고 지체 없이 파기',
+    );
+    expect(text).toContain('결제 경로(그로블, Google Play, App Store)');
+    expect(text).toContain(
+      'Google Play 구매 토큰을 되돌릴 수 없게 변환한 해시값, App Store 거래 ID',
+    );
+    expect(text).toContain(
+      'Google Play 구매 토큰 원문: Google Play에 소비 처리를 마치거나 더 이상 소비할 필요가 없어지면 지체 없이 파기',
+    );
+    expect(text).toContain(
+      'App Store 결제에는 회원 공개 식별자를, Google Play 결제에는 회원 공개 식별자를 되돌릴 수 없게 변환한 해시값',
+    );
+    expect(text).toContain('그 범위에서는 수탁자에 포함하지 않습니다');
+    expect(text).toContain('Google Cloud Pub/Sub를 통한 서버 전달');
+    expect(text).toContain(
+      '서버가 받으면 즉시, 서버로 전달되지 않으면 최대 7일 후 삭제',
+    );
+  });
+
+  it('개인정보 처리방침은 iOS 앱의 적용, 단말 저장, 푸시와 앱 오류 수집을 고지한다', () => {
+    const text = collectText(privacyContent);
+
+    expect(privacyContent.intro).toContain(
+      '마냑 웹, Android 앱과 iOS 앱 이용자',
+    );
+    expect(text).toContain('적용 서비스: 마냑 웹 서비스, Android 앱과 iOS 앱');
+    expect(text).toContain(
+      '이 기기에서만 쓸 수 있게 Keychain에 저장한 로그인 토큰',
+    );
+    expect(text).toContain('iOS 앱은 알림 외의 권한을 요청하지 않습니다');
+    expect(text).toContain(
+      'iOS 앱은 광고 식별자(IDFA)를 수집하지 않고 앱 추적 허용을 요청하지 않습니다',
+    );
+    expect(text).toContain(
+      'iOS 앱은 Meta SDK와 광고 식별자를 사용하지 않습니다',
+    );
+    expect(text).toContain(
+      '앱 오류 정보: Android와 iOS 앱에서 Firebase Crashlytics가 수집하는',
+    );
+    expect(text).toContain('Firebase Crashlytics 앱 오류 수집');
+    expect(text).toContain('iOS 앱의 앱 공급업체 식별자(IDFV)');
+    expect(text).toContain('전달되지 않으면 최대 28일 후 삭제');
+    expect(text).toContain('Apple Inc. (미국, apple.com/legal/privacy)');
+    expect(text).toContain(
+      '기기에 남는 Keychain 로그인 토큰은 앱을 다시 설치해 처음 실행할 때 지웁니다',
+    );
+    expect(text).toContain(
+      '웹과 iOS 앱은 로그인 후 필수 동의 시트 마지막의 "[선택] 광고성 알림 수신 동의"',
+    );
+  });
+
+  it('개인정보 처리방침은 운영 알림의 Slack 위탁, 국외 이전 항목과 접속 국가 추정을 고지한다', () => {
+    const text = collectText(privacyContent);
+
+    expect(text).toContain(
+      '서비스 운영 알림(가입, 결제와 환불, 피드백, 신고, 검수 보류)과 이용 통계를 위한 IP 주소 기반 접속 국가 추정. 국가 코드만 산출하고 IP 주소는 따로 저장하지 않음',
+    );
+    expect(text).toContain(
+      '자동 생성·수집 정보: IP 주소, IP 주소로 추정한 국가 코드, 요청의 Accept-Language 헤더에서 추출한 언어 코드',
+    );
+    expect(text).toContain(
+      '주문과 제출본의 요청 정보: 결제 주문과 스토리 제출본에 그 요청의 플랫폼, 국가 코드, 언어 코드, 앱 또는 웹 버전을 함께 저장(IP 주소는 저장하지 않음)',
+    );
+    expect(text).toContain(
+      '주문과 제출본의 요청 정보(플랫폼, 국가 코드, 언어 코드, 앱 또는 웹 버전): 해당 주문과 제출본의 보유기간을 따름. 주문은 위 유상 이프 구매와 환불 기록의 기간, 제출본은 제출본과 함께 삭제(승인본은 스토리 삭제나 회원 탈퇴 때, 대기본, 반려본, 실패본은 제출본 취소, 스토리 삭제나 회원 탈퇴 때)',
+    );
+    expect(text).toContain(
+      'Slack 운영 알림 사본(가입, 결제와 환불, 피드백, 신고, 검수 보류): 전송일부터 1년 후 Slack에서 파기',
+    );
+    expect(text).toContain(
+      'Slack Technologies, LLC: 운영 알림(새 피드백, 가입, 결제와 환불, 신고, 검수 보류)',
+    );
+    expect(text).toContain(
+      'Slack Technologies, LLC (미국, privacy@slack.com): 닉네임 앞 12자, 가입 수단과 재가입 여부, 상품, 이프 수량, 결제 금액, 결제와 환불 상태, 피드백 본문, 신고 사유와 스토리 제목 앞 20자, 검수 보류의 제출 종류, 사유와 시도 횟수, 플랫폼(결제는 주문에 저장한 요청 플랫폼, 없으면 결제 채널로 정한 플랫폼), 국가 코드(결제는 스토어가 알려준 결제 국가, 없으면 요청 국가), 요청의 Accept-Language 헤더에서 추출한 언어 코드, 앱 또는 웹 버전, 관리자 화면 링크(링크 주소에 회원, 주문, 스토리 또는 제출본의 공개 식별자가 포함되며 알림 본문에는 공개 식별자를 싣지 않음) / 운영 알림 / 해당 사건 직후 전송 / 전송일부터 1년',
+    );
+
+    const slackTransfer = text
+      .split('\n')
+      .find((line) => line.startsWith('Slack Technologies, LLC (미국'));
+
+    expect(slackTransfer).not.toContain('이메일');
+    expect(slackTransfer).not.toContain('결제 채널, 상품');
   });
 
   it('법적 문서와 게스트 동의 문서의 문의처는 공식 문의 이메일과 같다', () => {
