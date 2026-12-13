@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { fetchSharedChatForMetadata } from '@/lib/shares/backend-share-client';
+import { PLATFORM_HEADER } from '@/lib/web-client-headers';
 
 describe('fetchSharedChatForMetadata', () => {
   beforeEach(() => {
@@ -28,6 +29,9 @@ describe('fetchSharedChatForMetadata', () => {
     expect(fetchMock.mock.calls[0][0]).toBe(
       'https://backend.example.com/api/v1/shares/abc',
     );
+    expect(
+      new Headers(fetchMock.mock.calls[0][1].headers).get(PLATFORM_HEADER),
+    ).toBe('web');
   });
 
   it('베이스 URL 끝의 슬래시가 경로와 겹치지 않는다', async () => {
