@@ -445,7 +445,9 @@ describe('법적 문서 콘텐츠', () => {
     expect(text).toContain('이 약관은 2027-01-15부터 시행합니다.');
     expect(text).not.toContain('이 약관은 2027-01-07부터 시행합니다.');
     expect(text).toContain('v1.8 (2027-01-15 시행)');
-    expect(text).toContain('v1.7 (2027-01-07 시행)');
+    expect(text).toContain(
+      'v1.7 (2027-01-07 시행): 앱 마켓의 환불 정책을 부정하게 이용한 경우 부당하게 환불받은 금액의 청구와 이프 회수 신설',
+    );
     expect(text).toContain(
       '2026-12-04 전에 개인 운영자 강동우(팀명 "김앤강")와 맺은 이용계약',
     );
