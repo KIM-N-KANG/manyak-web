@@ -11,6 +11,12 @@ const backendSessionMock = vi.hoisted(() => ({
 vi.mock('@/lib/auth/backend-session', () => backendSessionMock);
 
 import * as route from '@/app/api/[...path]/route';
+import {
+  APP_VERSION_HEADER,
+  PLATFORM_HEADER,
+  REQUEST_COUNTRY_HEADER,
+} from '@/lib/web-client-headers';
+import { APP_VERSION } from '@/observability/analytics/config';
 
 const routeContext = (path: string[]) => ({
   params: Promise.resolve({ path }),
@@ -85,6 +91,46 @@ describe('api proxy route', () => {
     );
     // BFF 세션 쿠키를 백엔드로 흘리지 않는다.
     expect(new Headers(capturedRequest.init.headers).has('cookie')).toBe(false);
+  });
+
+  it('웹 플랫폼과 웹 릴리스 버전 헤더를 싣고, 브라우저가 보낸 같은 이름의 값은 덮어쓴다', async () => {
+    // 백엔드는 플랫폼이 web일 때만 Vercel 국가 헤더로 요청 국가를 남긴다.
+    const originalFetch = globalThis.fetch;
+    const previousApiBaseUrl = process.env.API_BASE_URL;
+    let capturedInit!: RequestInit;
+
+    process.env.API_BASE_URL = 'http://backend.test';
+    globalThis.fetch = async (_url, init) => {
+      capturedInit = init ?? {};
+
+      return new Response(null, { status: 204 });
+    };
+
+    try {
+      await route.POST(
+        new Request('http://localhost:3000/api/v1/payments/orders', {
+          method: 'POST',
+          headers: {
+            'x-manyak-platform': 'android',
+            'x-manyak-app-version': '9.9.9',
+            'x-vercel-ip-country': 'JP',
+            'accept-language': 'ja-JP',
+          },
+          body: '{}',
+        }),
+        routeContext(['v1', 'payments', 'orders']),
+      );
+    } finally {
+      globalThis.fetch = originalFetch;
+      process.env.API_BASE_URL = previousApiBaseUrl;
+    }
+
+    const headers = new Headers(capturedInit.headers);
+
+    expect(headers.get(PLATFORM_HEADER)).toBe('web');
+    expect(headers.get(APP_VERSION_HEADER)).toBe(APP_VERSION);
+    expect(headers.get(REQUEST_COUNTRY_HEADER)).toBe('JP');
+    expect(headers.get('accept-language')).toBe('ja-JP');
   });
 
   it('백엔드 응답의 content-encoding과 content-length는 지우고 나머지 헤더는 그대로 넘긴다', async () => {
