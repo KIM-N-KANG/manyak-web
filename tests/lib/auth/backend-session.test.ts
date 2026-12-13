@@ -15,6 +15,10 @@ const identityServerMock = vi.hoisted(() => ({
   readAmplitudeDeviceIdOnServer: vi.fn(),
 }));
 
+const forwardedHeadersMock = vi.hoisted(() => ({
+  readForwardedClientHeadersOnServer: vi.fn(),
+}));
+
 const signupConsentCookieMock = vi.hoisted(() => ({
   readPendingSignupConsent: vi.fn(),
   writePendingSignupConsent: vi.fn(),
@@ -23,6 +27,7 @@ const signupConsentCookieMock = vi.hoisted(() => ({
 
 vi.mock('@/lib/auth/token-cookies', () => tokenCookiesMock);
 vi.mock('@/observability/analytics/identity-server', () => identityServerMock);
+vi.mock('@/lib/forwarded-client-headers-server', () => forwardedHeadersMock);
 // toPendingSignupConsent는 순수 함수라 실제 구현을 쓰고 쿠키 입출력만 목킹한다.
 vi.mock('@/lib/auth/signup-consent-cookie', async (importActual) => ({
   ...(await importActual<object>()),
@@ -60,6 +65,7 @@ beforeEach(() => {
   tokenCookiesMock.hasNextAuthSessionCookie.mockResolvedValue(false);
   tokenCookiesMock.readRefreshTokenCookie.mockResolvedValue(null);
   identityServerMock.readAmplitudeDeviceIdOnServer.mockResolvedValue(undefined);
+  forwardedHeadersMock.readForwardedClientHeadersOnServer.mockResolvedValue({});
   signupConsentCookieMock.readPendingSignupConsent.mockResolvedValue(null);
 });
 
@@ -301,6 +307,7 @@ describe('authenticateSocialLogin', () => {
       'google',
       'id-token',
       undefined,
+      {},
     );
     expect(fetchMeOnServer).toHaveBeenCalledWith('access-1');
   });
@@ -322,6 +329,29 @@ describe('authenticateSocialLogin', () => {
       'kakao',
       'id-token',
       'amp-device-raw',
+      {},
+    );
+  });
+
+  it('요청의 국가와 언어 헤더를 소셜 인증 호출에 전달한다', async () => {
+    // 프록시를 거치지 않는 요청이라 가입 운영 알림의 요청 국가와 언어를 직접 실어야 한다.
+    forwardedHeadersMock.readForwardedClientHeadersOnServer.mockResolvedValue({
+      'x-vercel-ip-country': 'JP',
+      'accept-language': 'ja-JP',
+    });
+    vi.mocked(startSocialAuthOnServer).mockResolvedValue({
+      status: 'COMPLETED',
+      token: TOKENS,
+    });
+    vi.mocked(fetchMeOnServer).mockResolvedValue(ME);
+
+    await authenticateSocialLogin('google', 'id-token');
+
+    expect(startSocialAuthOnServer).toHaveBeenCalledWith(
+      'google',
+      'id-token',
+      undefined,
+      { 'x-vercel-ip-country': 'JP', 'accept-language': 'ja-JP' },
     );
   });
 
@@ -458,6 +488,9 @@ describe('completeSignupConsent', () => {
     identityServerMock.readAmplitudeDeviceIdOnServer.mockResolvedValue(
       'amp-device-raw',
     );
+    forwardedHeadersMock.readForwardedClientHeadersOnServer.mockResolvedValue({
+      'x-vercel-ip-country': 'KR',
+    });
     vi.mocked(completeSocialAuthOnServer).mockResolvedValue({
       ...TOKENS,
       isNewUser: true,
@@ -477,6 +510,7 @@ describe('completeSignupConsent', () => {
       'pending-code',
       { terms: 'v1.2' },
       'amp-device-raw',
+      { 'x-vercel-ip-country': 'KR' },
     );
     expect(tokenCookiesMock.writeBackendSessionTokens).toHaveBeenCalledOnce();
     expect(

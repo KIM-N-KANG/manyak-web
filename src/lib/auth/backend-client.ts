@@ -16,6 +16,10 @@ import type {
 } from '@/api/generated/models';
 import { SocialReauthRequestProvider } from '@/api/generated/models';
 import { fetchWithTimeout } from '@/lib/fetch-with-timeout';
+import {
+  createWebClientHeaders,
+  type ForwardedClientHeaders,
+} from '@/lib/web-client-headers';
 import { DEVICE_ID_HEADER } from '@/observability/analytics/amplitude-identity';
 
 import { LINK_CODE_HEADER } from './link-header';
@@ -57,6 +61,7 @@ const resolveApiBaseUrl = (): string => {
 
 /**
  * 백엔드 API를 호출하고 응답 본문을 파싱해 반환한다. 204는 undefined로 처리한다.
+ * 모든 호출에 웹 플랫폼과 웹 릴리스 버전 헤더를 싣는다.
  *
  * @param path 백엔드 API 경로(생성된 URL 빌더로 만든 값)
  * @param init fetch 요청 옵션
@@ -69,6 +74,7 @@ const requestBackend = async <T>(
 ): Promise<T> => {
   const response = await fetchWithTimeout(`${resolveApiBaseUrl()}${path}`, {
     ...init,
+    headers: createWebClientHeaders(init.headers),
     cache: 'no-store',
   });
 
@@ -122,9 +128,13 @@ export const CONSENT_TOKEN_HEADER = 'X-Manyak-Consent-Token';
  * 해시하면 이중 해시가 되어 게스트 사용량 키와 일치하지 않는다. 헤더가 없으면 백엔드가
  * 한도 소진 상태로 시드하는 우회 차단 폴백을 타므로, 값이 있으면 반드시 실어야 한다.
  *
+ * forwardedHeaders는 가입 운영 알림의 요청 국가와 언어에 쓰인다. 이 요청은 BFF 프록시를
+ * 거치지 않아 들어온 헤더가 넘어가지 않으므로 직접 싣는다.
+ *
  * @param provider 로그인에 사용한 소셜 provider
  * @param idToken provider에서 발급한 OIDC ID 토큰
  * @param deviceId Amplitude device_id 원문(없으면 헤더 생략)
+ * @param forwardedHeaders 들어온 요청의 국가와 언어 헤더(값이 없는 헤더는 생략)
  * @returns 소셜 인증 응답(완료 토큰 또는 동의 대기 정보)
  * @throws {BackendAuthError} 응답이 ok가 아니면
  */
@@ -132,11 +142,15 @@ export const startSocialAuthOnServer = (
   provider: SocialLoginProvider,
   idToken: string,
   deviceId?: string,
+  forwardedHeaders?: ForwardedClientHeaders,
 ): Promise<SocialAuthResponse> =>
   postJson<SocialAuthResponse>(
     getStartUrl(provider),
     { idToken },
-    deviceId ? { [DEVICE_ID_HEADER]: deviceId } : undefined,
+    {
+      ...(deviceId ? { [DEVICE_ID_HEADER]: deviceId } : {}),
+      ...forwardedHeaders,
+    },
   );
 
 /**
@@ -147,6 +161,7 @@ export const startSocialAuthOnServer = (
  * @param consentToken 소셜 인증이 발급한 대기 코드
  * @param consents 동의한 필수 항목과 버전
  * @param deviceId Amplitude device_id 원문(없으면 헤더 생략, 서버는 대기 코드의 값을 우선한다)
+ * @param forwardedHeaders 들어온 요청의 국가와 언어 헤더(값이 없는 헤더는 생략). 가입 운영 알림에 쓰인다
  * @returns 발급된 백엔드 토큰 응답
  * @throws {BackendAuthError} 응답이 ok가 아니면
  */
@@ -154,10 +169,12 @@ export const completeSocialAuthOnServer = (
   consentToken: string,
   consents: UserConsentRequest,
   deviceId?: string,
+  forwardedHeaders?: ForwardedClientHeaders,
 ): Promise<TokenResponse> =>
   postJson<TokenResponse>(getCompleteUrl(), consents, {
     [CONSENT_TOKEN_HEADER]: consentToken,
     ...(deviceId ? { [DEVICE_ID_HEADER]: deviceId } : {}),
+    ...forwardedHeaders,
   });
 
 /**
