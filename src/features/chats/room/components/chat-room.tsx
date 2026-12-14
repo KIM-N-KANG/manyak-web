@@ -55,6 +55,7 @@ import {
   type ChatInputMode,
   useChatInputMode,
 } from '../hooks/use-chat-input-mode';
+import { useChatLoginContinuation } from '../hooks/use-chat-login-continuation';
 import { useChatModel } from '../hooks/use-chat-model';
 import { type GenerationKind, useChatStream } from '../hooks/use-chat-stream';
 import { useChatTour } from '../hooks/use-chat-tour';
@@ -156,6 +157,18 @@ export function ChatRoom({ chatId }: ChatRoomProps) {
 
   useDocumentTitle(storyTitle);
 
+  /**
+   * 로그인 시트를 연다. 턴이 없는 게스트 채팅이면 로그인한 계정이 이 채팅을 열지 못할 때(이관 1회 제한)
+   * 같은 스토리로 새 회원 채팅을 만들어 이어 열 수 있도록 스토리와 프롤로그를 이 탭에 남긴다.
+   */
+  const openLogin = () => {
+    if (isGuest && storyId && turns.length === 0) {
+      loginContinuation.remember({ storyId, prologue });
+    }
+
+    setLoginOpen(true);
+  };
+
   const { enabled: choicesEnabled, setEnabled: setChoicesEnabled } =
     useStoredToggle(CHAT_CHOICES_ENABLED_STORAGE_KEY, true);
   const { enabled: realtimeImageEnabled, setEnabled: setRealtimeImageEnabled } =
@@ -173,7 +186,7 @@ export function ChatRoom({ chatId }: ChatRoomProps) {
   } = useChatModel(chatId, chatModel, chatLongResponse, {
     isMember: sessionStatus === 'authenticated',
     fallbackTurnCost: policy?.chatTurnCost,
-    onGuestSelect: () => setLoginOpen(true),
+    onGuestSelect: openLogin,
   });
   const [realtimeImageNudgeRequested, setRealtimeImageNudgeRequested] =
     useState(false);
@@ -188,7 +201,7 @@ export function ChatRoom({ chatId }: ChatRoomProps) {
    */
   const requestChoices = (turnId: number) => {
     if (isGuest) {
-      setLoginOpen(true);
+      openLogin();
 
       return;
     }
@@ -315,7 +328,7 @@ export function ChatRoom({ chatId }: ChatRoomProps) {
     // 생성은 회원 전용이다. 서버 체험 설정과 상관없이 게스트는 로그인부터 받는다.
     if (isGuest) {
       onGuest?.();
-      setLoginOpen(true);
+      openLogin();
 
       return false;
     }
@@ -429,7 +442,7 @@ export function ChatRoom({ chatId }: ChatRoomProps) {
 
     // 포크는 회원 전용이다(게스트 요청은 서버가 401로 거절한다).
     if (sessionStatus === 'unauthenticated') {
-      setLoginOpen(true);
+      openLogin();
 
       return;
     }
@@ -476,6 +489,15 @@ export function ChatRoom({ chatId }: ChatRoomProps) {
 
       void send(text, source, selection);
     },
+  });
+
+  const loginContinuation = useChatLoginContinuation({
+    chatId,
+    isMember,
+    isGuest,
+    isForbidden,
+    refetchDetail: refetch,
+    getDraft: composer.serializeDraft,
   });
 
   const chargeForCreditShortage = () => {
@@ -588,6 +610,18 @@ export function ChatRoom({ chatId }: ChatRoomProps) {
   if (isLoading) {
     stateKey = 'loading';
     content = <PageLoadingSpinner aria-label="채팅을 불러오는 중" />;
+  } else if (loginContinuation.isPending) {
+    // 로그인 전 게스트 채팅을 계정으로 확인하고 새 회원 채팅으로 바꿔 여는 동안에는 차단 화면과 게스트로 받은 화면을 보이지 않는다.
+    stateKey = 'loading';
+    content = <PageLoadingSpinner aria-label="채팅을 불러오는 중" />;
+  } else if (loginContinuation.isFailed) {
+    stateKey = 'error';
+    content = (
+      <RetryListStatus
+        title="채팅을 불러오지 못했어요"
+        onRetry={loginContinuation.retry}
+      />
+    );
   } else if (isForbidden) {
     stateKey = 'forbidden';
     content = (
