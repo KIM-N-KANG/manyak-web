@@ -27,7 +27,6 @@ import { RetryListStatus } from '@/components/common/retry-list-status';
 import { Button } from '@/components/ui/button';
 import { APP_PATH } from '@/constants/app-path';
 import { TOAST_MESSAGE } from '@/constants/toast-message';
-import { useGuestConsent } from '@/features/auth/_shared/components/guest-consent-provider';
 import { LoginRequiredSheet } from '@/features/auth/_shared/components/login-required-sheet';
 import { useMemberAccess } from '@/features/auth/_shared/hooks/use-member-access';
 import { resolvePaymentRequiredReason } from '@/features/auth/_shared/utils/guest-limit-error';
@@ -85,14 +84,14 @@ type ChatRoomProps = {
  * 채팅방 화면의 오케스트레이터. 상세 조회, 생성 스트림, 컴포저, 선택지, 투어와 각종 시트를 한곳에서 잇는다.
  *
  * @remarks
- * - 전송, 재생성, 입력 수정은 `canUseChat` 을 먼저 통과한다. 순서는 게스트 동의, 게스트 체험 한도
- *   (로그인 시트), 아는 잔액 부족(이프 부족 시트)이다. 서버의 402도 `handlePaymentRequired` 가 같은 시트로 보낸다.
- *   포크는 회원 전용이라 게스트면 로그인 시트만 연다.
+ * - 전송, 재생성, 입력 수정은 `canUseChat` 을 먼저 통과한다. 생성은 회원 전용이라 게스트는 로그인 시트를 열고,
+ *   회원은 아는 잔액 부족(이프 부족 시트)을 본다. 서버의 402도 `handlePaymentRequired` 가 같은 시트로 보낸다.
+ *   포크와 사용자가 직접 요청한 선택지 생성도 게스트면 로그인 시트만 연다.
  * - 재생성, 입력 수정, 포크와 작성 중 입력을 덮는 선택지 채우기는 확인 창을 거친다. 입력 수정 확인 창은 뒤에
  *   이어진 턴이 있을 때만 위험색이다.
  * - 스트림이 끝나면 `handleStreamCompleted` 가 편집기 정리, 로그인 초안 삭제, 체험과 잔액 무효화, 상세 재조회,
  *   실시간 이미지 안내, 목록 쿼리 선조회, 선택지 생성을 이 순서로 처리한다.
- * - 게스트가 한도에 막히면 보내려던 입력을 로그인 초안으로 저장하고, 로그인 뒤 다시 들어오면 첫 렌더에서 읽어
+ * - 게스트가 보내려 하면 보내려던 입력을 로그인 초안으로 저장하고, 로그인 뒤 다시 들어오면 첫 렌더에서 읽어
  *   컴포저에 되살린 다음 저장본을 지운다.
  * - 회원이 들어왔을 때 마지막 턴의 선택지가 비어 있으면 진행 중인 생성이 없을 때 한 번 생성한다.
  */
@@ -100,10 +99,9 @@ export function ChatRoom({ chatId }: ChatRoomProps) {
   const router = useRouter();
   const queryClient = useQueryClient();
   const { status: sessionStatus } = useSession();
-  const requestConsent = useGuestConsent();
   const trials = useTrials();
   const policy = useCreditPolicy();
-  const { isMember } = useMemberAccess();
+  const { isMember, isGuest } = useMemberAccess();
   const { data: meData } = useMe({ query: { enabled: isMember } });
   const creditBalance =
     meData?.status === 200 ? meData.data.creditBalance : undefined;
@@ -183,6 +181,20 @@ export function ChatRoom({ chatId }: ChatRoomProps) {
     chatId,
     refetch,
   );
+  /**
+   * 사용자가 직접 요청한 선택지 생성(토글 켜기, 다시 시도)을 시작한다. 생성은 회원 전용이라 게스트면 로그인 시트를 연다.
+   *
+   * @param turnId 선택지를 만들 턴 ID
+   */
+  const requestChoices = (turnId: number) => {
+    if (isGuest) {
+      setLoginOpen(true);
+
+      return;
+    }
+
+    void generateChoicesForTurn(turnId);
+  };
   const [editing, setEditing] = useState<{
     turnId: number;
     draft: string;
@@ -265,6 +277,7 @@ export function ChatRoom({ chatId }: ChatRoomProps) {
     isReady: !isLoading && !isError && !isForbidden,
     turnCount: turns.length,
     isStreaming,
+    isLoginOpen: loginOpen,
   });
 
   const showsChoicesHint = useChatChoicesHint({
@@ -293,23 +306,22 @@ export function ChatRoom({ chatId }: ChatRoomProps) {
   };
 
   /**
-   * 생성을 시작해도 되는지 확인하고, 막히면 해당 시트를 연다. 게스트 동의, 게스트 체험 한도, 아는 잔액 부족 순으로 본다.
+   * 생성을 시작해도 되는지 확인하고, 막히면 해당 시트를 연다. 게스트, 회원 판정 전, 아는 잔액 부족 순으로 본다.
    *
-   * @param onLimit 게스트 체험 한도에 막혔을 때만 로그인 시트를 열기 전에 호출된다(입력을 초안으로 저장하는 데 쓴다)
-   * @returns 진행해도 되면 true, 동의 거절이나 한도, 잔액 부족으로 막혔으면 false
+   * @param onGuest 게스트라 로그인 시트를 열기 전에만 호출된다(입력을 초안으로 저장하는 데 쓴다)
+   * @returns 진행해도 되면 true, 게스트이거나 회원으로 판정되지 않았거나 잔액이 모자라면 false
    */
-  const canUseChat = async (onLimit?: () => void) => {
-    if (!(await requestConsent())) return false;
-
-    if (
-      sessionStatus === 'unauthenticated' &&
-      getTrialRemaining(trials, 'chatTurn') === 0
-    ) {
-      onLimit?.();
+  const canUseChat = (onGuest?: () => void) => {
+    // 생성은 회원 전용이다. 서버 체험 설정과 상관없이 게스트는 로그인부터 받는다.
+    if (isGuest) {
+      onGuest?.();
       setLoginOpen(true);
 
       return false;
     }
+
+    // 세션 판정 전이나 필수 동의 전에는 열지 않는다.
+    if (!isMember) return false;
 
     // 서버도 402로 막지만, 그 뒤에 되돌리면 보낸 모습이 잠깐 보였다 사라진다. 아는 잔액으로
     // 먼저 걸러 컴포저를 건드리지 않는다. 잔액은 시트가 열리며 다시 읽는다.
@@ -325,13 +337,13 @@ export function ChatRoom({ chatId }: ChatRoomProps) {
   const [regenerateTarget, setRegenerateTarget] =
     useState<ChatTurnResponse | null>(null);
 
-  const guardedRegenerate = async (turn: ChatTurnResponse) => {
+  const guardedRegenerate = (turn: ChatTurnResponse) => {
     track('client_chat_regenerateButton_clicked', {
       chat_id: chatId,
       turn_number: turns.length,
     });
 
-    if (!(await canUseChat())) {
+    if (!canUseChat()) {
       return;
     }
 
@@ -370,8 +382,8 @@ export function ChatRoom({ chatId }: ChatRoomProps) {
     if (editing && editingTurn) void edit(editingTurn, editing.draft.trim());
   };
 
-  const submitEdit = async () => {
-    if (!editingTurn || isStreaming || !(await canUseChat())) return;
+  const submitEdit = () => {
+    if (!editingTurn || isStreaming || !canUseChat()) return;
 
     setEditConfirm({
       open: true,
@@ -385,7 +397,7 @@ export function ChatRoom({ chatId }: ChatRoomProps) {
           ...editing,
           onChange: (draft: string) => setEditing({ ...editing, draft }),
           onCancel: () => setEditing(null),
-          onSubmit: () => void submitEdit(),
+          onSubmit: submitEdit,
         }
       : null;
 
@@ -521,7 +533,7 @@ export function ChatRoom({ chatId }: ChatRoomProps) {
       lastTurn?.id != null &&
       shouldGenerateChoices({ enabled: next, isStreaming, lastTurn })
     ) {
-      void generateChoicesForTurn(lastTurn.id);
+      requestChoices(lastTurn.id);
     }
   };
 
@@ -546,7 +558,7 @@ export function ChatRoom({ chatId }: ChatRoomProps) {
     const lastTurn = turns.at(-1);
 
     if (lastTurn?.id != null) {
-      void generateChoicesForTurn(lastTurn.id);
+      requestChoices(lastTurn.id);
     }
   };
 

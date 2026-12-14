@@ -1,12 +1,12 @@
-/** @file 채팅 전송, 재생성, 새 채팅 시작의 게스트 동의 게이팅과 회원 이프 게이팅 스펙
+/** @file 채팅 전송, 재생성, 새 채팅 시작의 게스트 로그인 게이팅과 회원 이프 게이팅 스펙
  * (웹 사용자 모델, §3-1-5 예외 처리, QA CHAT-GATE-01~03, CHAT-LIMIT-03).
- * 게스트는 요청 없이 게스트 동의 시트를 보고, 회원의 402는 이프 부족 시트로 안내한다.
+ * 게스트는 요청 없이 로그인 시트를 보고, 회원의 402는 이프 부족 시트로 안내한다.
  */
 import { type Page } from '@playwright/test';
 
 import { APP_PATH } from '@/constants/app-path';
 import { TOAST_MESSAGE } from '@/constants/toast-message';
-import { GUEST_CONSENT_COPY } from '@/features/auth/_shared/constants/guest-consent';
+import { LOGIN_COPY } from '@/features/auth/_shared/constants/login';
 import { CHAT_MENU_COPY } from '@/features/chats/room/constants';
 import { CREDIT_SHORTAGE_COPY } from '@/features/my/_shared/constants/credit-shortage';
 
@@ -104,10 +104,10 @@ const openCreditShortageByPrecheck = async (
 const chatLoginSheet = (page: Page) =>
   page
     .getByRole('dialog')
-    .getByRole('heading', { name: oneLine(GUEST_CONSENT_COPY.title) });
+    .getByRole('heading', { name: oneLine(LOGIN_COPY.title) });
 
-test.describe('채팅 게스트 동의 게이트', () => {
-  test('게스트가 전송하면 요청 없이 게스트 동의 시트를 띄우고 입력은 유지한다 (CHAT-GATE-01)', async ({
+test.describe('채팅 게스트 로그인 게이트', () => {
+  test('게스트가 전송하면 요청 없이 로그인 시트를 띄우고, 입력은 유지한 채 로그인 초안으로 남긴다 (CHAT-GATE-01)', async ({
     page,
   }) => {
     let streamRequestCount = 0;
@@ -128,30 +128,20 @@ test.describe('채팅 게스트 동의 게이트', () => {
     const dialog = page.getByRole('dialog');
 
     await expect(chatLoginSheet(page)).toBeVisible();
-    await expect(
-      dialog
-        .locator('section')
-        .getByText(oneLine(GUEST_CONSENT_COPY.consentDescription)),
-    ).toBeVisible();
-    await expect(
-      dialog.getByRole('button', { name: GUEST_CONSENT_COPY.agree }),
-    ).toBeVisible();
-    await expect(dialog.getByRole('checkbox')).toHaveCount(0);
     expect(streamRequestCount).toBe(0);
-
-    await page.keyboard.press('Escape');
-    await expect(dialog).toHaveCount(0);
-    await expect(input).toHaveValue('계속한다');
-
-    // 동의를 취소한 입력을 브라우저 저장소에 추가하지 않는다.
+    // 로그인을 다녀오면 같은 채팅방에서 되살릴 입력을 탭 저장소에 남긴다.
     expect(
       await page.evaluate(() =>
         sessionStorage.getItem('manyak:chat-login-draft:c1'),
       ),
-    ).toBeNull();
+    ).toBe('계속한다');
+
+    await page.keyboard.press('Escape');
+    await expect(dialog).toHaveCount(0);
+    await expect(input).toHaveValue('계속한다');
   });
 
-  test('게스트가 추천 입력을 눌러도 요청 없이 게스트 동의 시트를 띄운다 (CHAT-GATE-01)', async ({
+  test('게스트가 추천 입력을 눌러도 요청 없이 로그인 시트를 띄운다 (CHAT-GATE-01)', async ({
     page,
   }) => {
     let streamRequestCount = 0;
@@ -176,7 +166,7 @@ test.describe('채팅 게스트 동의 게이트', () => {
     expect(streamRequestCount).toBe(0);
   });
 
-  test('게스트가 다시 생성하면 요청 없이 게스트 동의 시트를 띄우고 본문을 유지한다 (CHAT-GATE-02)', async ({
+  test('게스트가 다시 생성하면 요청 없이 로그인 시트를 띄우고 본문을 유지한다 (CHAT-GATE-02)', async ({
     page,
   }) => {
     let regenerateRequestCount = 0;

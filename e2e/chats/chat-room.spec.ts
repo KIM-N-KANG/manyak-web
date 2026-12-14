@@ -1065,7 +1065,7 @@ test.describe('채팅 스트리밍', () => {
   test('응답 생성 중 잠긴 입력창을 누르면 안내 토스트를 띄우고 연타는 직전 토스트를 교체한다 (CHAT-SEND-19)', async ({
     page,
   }) => {
-    // 게스트는 전송 직전 동의 시트가 열리므로 회원으로 보낸다.
+    // 게스트는 전송하면 로그인 시트가 열리므로 회원으로 보낸다.
     await mockMemberSession(page);
     await page.route(CHAT_DETAIL, async (route) => {
       await route.fulfill({
