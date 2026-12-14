@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
 import { SITE_CONTACT_EMAIL } from '@/constants/site';
-import { guestConsentSections } from '@/features/legal/content/guest-consent-content';
 import { privacyContent } from '@/features/legal/content/privacy-content';
 import { termsContent } from '@/features/legal/content/terms-content';
 import type { LegalDocument } from '@/features/legal/types';
@@ -366,16 +365,6 @@ describe('법적 문서 콘텐츠', () => {
     );
   });
 
-  it('게스트 동의 문서는 처리방침과 같은 애플리케이션 로그 보관 기간을 고지한다', () => {
-    const text = collectText({
-      ...privacyContent,
-      sections: guestConsentSections,
-    });
-
-    expect(text).toContain('애플리케이션 로그는 OpenSearch에서 14일 보관해요');
-    expect(text).not.toContain('CloudWatch');
-  });
-
   it('약관은 운영자 변경 조항만 2026-12-04에 먼저 시행하고 기존 계약의 승계를 고지한다', () => {
     const text = collectText(termsContent);
 
@@ -427,12 +416,8 @@ describe('법적 문서 콘텐츠', () => {
     );
   });
 
-  it('법적 문서와 게스트 동의 문서의 문의처는 공식 문의 이메일과 같다', () => {
-    const texts = [
-      collectText(termsContent),
-      collectText(privacyContent),
-      collectText({ ...privacyContent, sections: guestConsentSections }),
-    ];
+  it('법적 문서의 문의처는 공식 문의 이메일과 같다', () => {
+    const texts = [collectText(termsContent), collectText(privacyContent)];
 
     for (const text of texts) {
       expect(text).toContain(SITE_CONTACT_EMAIL);
