@@ -12,7 +12,14 @@ import {
 } from '@/lib/auth/backend-client';
 import { LINK_CODE_HEADER } from '@/lib/auth/link-header';
 import { API_TIMEOUT_MS } from '@/lib/fetch-with-timeout';
+import {
+  ACCEPT_LANGUAGE_HEADER,
+  APP_VERSION_HEADER,
+  PLATFORM_HEADER,
+  REQUEST_COUNTRY_HEADER,
+} from '@/lib/web-client-headers';
 import { DEVICE_ID_HEADER } from '@/observability/analytics/amplitude-identity';
+import { APP_VERSION } from '@/observability/analytics/config';
 
 const fetchMock = vi.fn();
 
@@ -125,6 +132,48 @@ describe('startSocialAuthOnServer', () => {
     expect(headers.get(DEVICE_ID_HEADER)).toBeNull();
   });
 
+  it('웹 플랫폼과 웹 릴리스 버전 헤더를 함께 보낸다', async () => {
+    // 버전만 실으면 백엔드가 Android로 판정하므로 두 헤더는 항상 함께 가야 한다.
+    fetchMock.mockResolvedValue(
+      new Response(JSON.stringify({ accessToken: 'a' }), { status: 200 }),
+    );
+
+    await startSocialAuthOnServer('google', 'id-token');
+
+    const [, init] = fetchMock.mock.calls[0] as [string, RequestInit];
+    const headers = new Headers(init.headers);
+
+    expect(headers.get(PLATFORM_HEADER)).toBe('web');
+    expect(headers.get(APP_VERSION_HEADER)).toBe(APP_VERSION);
+  });
+
+  it('들어온 요청의 국가와 언어 헤더를 주면 담아 전송하고, 없으면 보내지 않는다', async () => {
+    // 응답 본문은 한 번만 읽을 수 있어 호출마다 새 응답을 만든다.
+    fetchMock.mockImplementation(
+      async () =>
+        new Response(JSON.stringify({ accessToken: 'a' }), { status: 200 }),
+    );
+
+    await startSocialAuthOnServer('google', 'id-token', undefined, {
+      'x-vercel-ip-country': 'JP',
+      'accept-language': 'ja-JP',
+    });
+    await startSocialAuthOnServer('google', 'id-token');
+
+    const [, withForwarded] = fetchMock.mock.calls[0] as [string, RequestInit];
+    const [, withoutForwarded] = fetchMock.mock.calls[1] as [
+      string,
+      RequestInit,
+    ];
+    const forwarded = new Headers(withForwarded.headers);
+
+    expect(forwarded.get(REQUEST_COUNTRY_HEADER)).toBe('JP');
+    expect(forwarded.get(ACCEPT_LANGUAGE_HEADER)).toBe('ja-JP');
+    expect(
+      new Headers(withoutForwarded.headers).has(REQUEST_COUNTRY_HEADER),
+    ).toBe(false);
+  });
+
   it('요청 body에는 idToken만 담는다', async () => {
     fetchMock.mockResolvedValue(
       new Response(JSON.stringify({ accessToken: 'a' }), { status: 200 }),
@@ -191,6 +240,27 @@ describe('completeSocialAuthOnServer', () => {
     const [, init] = fetchMock.mock.calls[0] as [string, RequestInit];
 
     expect(new Headers(init.headers).get(DEVICE_ID_HEADER)).toBeNull();
+  });
+
+  it('웹 클라이언트 식별 헤더와 요청 국가, 언어를 함께 보낸다', async () => {
+    // 가입 운영 알림의 플랫폼, 국가, 언어가 이 요청의 헤더로 정해진다.
+    fetchMock.mockResolvedValue(new Response('{}', { status: 200 }));
+
+    await completeSocialAuthOnServer(
+      'pending-code',
+      { terms: 'v1.2' },
+      undefined,
+      { 'x-vercel-ip-country': 'KR', 'accept-language': 'ko-KR' },
+    );
+
+    const [, init] = fetchMock.mock.calls[0] as [string, RequestInit];
+    const headers = new Headers(init.headers);
+
+    expect(headers.get(PLATFORM_HEADER)).toBe('web');
+    expect(headers.get(APP_VERSION_HEADER)).toBe(APP_VERSION);
+    expect(headers.get(REQUEST_COUNTRY_HEADER)).toBe('KR');
+    expect(headers.get(ACCEPT_LANGUAGE_HEADER)).toBe('ko-KR');
+    expect(headers.get(CONSENT_TOKEN_HEADER)).toBe('pending-code');
   });
 });
 

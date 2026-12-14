@@ -1,11 +1,12 @@
 /**
  * @file 브라우저의 `/api/*` 요청을 `API_BASE_URL` 백엔드로 전달하는 BFF 프록시 라우트.
- * 요청 경로를 백엔드 기준 경로에 이어 붙이고, 호스트와 쿠키 헤더를 지운 뒤 회원 세션이면
- * access 토큰을 `Authorization`으로 주입한다. 세션이 만료되면 만료 헤더로 클라이언트에
- * 로그아웃을 신호하고, 응답은 압축 헤더만 정리해 그대로 흘려보낸다.
+ * 요청 경로를 백엔드 기준 경로에 이어 붙이고, 호스트와 쿠키 헤더를 지우고 웹 클라이언트 식별
+ * 헤더를 실은 뒤 회원 세션이면 access 토큰을 `Authorization`으로 주입한다. 세션이 만료되면
+ * 만료 헤더로 클라이언트에 로그아웃을 신호하고, 응답은 압축 헤더만 정리해 그대로 흘려보낸다.
  */
 import { ensureFreshAccessToken } from '@/lib/auth/backend-session';
 import { SESSION_EXPIRED_HEADER } from '@/lib/auth/session-expiry';
+import { createWebClientHeaders } from '@/lib/web-client-headers';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -88,13 +89,14 @@ const buildTargetUrl = (requestUrl: string, apiBaseUrl: string) => {
 };
 
 /**
- * 프록시 전달용 요청 초기화 객체를 생성한다(호스트·쿠키 헤더 제거, 본문 복사).
+ * 프록시 전달용 요청 초기화 객체를 생성한다. 호스트와 쿠키 헤더를 지우고, 웹 플랫폼과
+ * 웹 릴리스 버전 헤더를 싣고, 본문을 복사한다. Vercel이 붙인 국가 헤더는 원본 헤더 복사로 넘어간다.
  *
  * @param request 원본 요청
  * @returns fetch에 전달할 RequestInit 객체
  */
 const createProxyRequestInit = async (request: Request) => {
-  const headers = new Headers(request.headers);
+  const headers = createWebClientHeaders(request.headers);
   const method = request.method.toUpperCase();
 
   headers.delete('host');
