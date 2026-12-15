@@ -1,6 +1,6 @@
 /** @file 스토리 제작과 채팅 시작의 게스트 로그인 게이팅 스펙(웹 사용자 모델, W-053).
  * 게스트는 제작 버튼에서 로그인 시트를 보고, 제작 주소로 바로 들어오면 로그인 화면으로 간다.
- * 상세에서 새 채팅을 시작하는 것은 게스트도 할 수 있다(QA STORY-GATE-01~06).
+ * 상세에서 새 채팅을 시작하는 것은 게스트도 할 수 있다(QA STORY-GATE-01~04, 06, 10).
  */
 import type { Page } from '@playwright/test';
 
@@ -17,7 +17,10 @@ import {
 import { STORY_MODE_SELECT_COPY } from '@/features/studio/story/constants';
 
 import { oneLine } from '../fixtures/copy';
-import { seedPendingCreationRequests } from '../fixtures/storage';
+import {
+  seedPendingCreationRequests,
+  seedStoryCompletionRequests,
+} from '../fixtures/storage';
 import { startChatFromDetail } from '../fixtures/story-detail';
 import {
   expect,
@@ -30,6 +33,8 @@ const STORIES_BATCH = '**/api/v1/stories/batch';
 const STORY_DETAIL = '**/api/v1/stories/s1';
 const TAGS = '**/api/v1/stories/simple/tags';
 const CREATE_CHAT = '**/api/v1/chats';
+const CREATION_REQUEST = '**/api/v1/stories/simple/creation-requests/*';
+const SESSION = '**/api/auth/session';
 
 const story = {
   id: 's1',
@@ -48,27 +53,40 @@ const loginSheet = (page: Page) =>
 const SIMPLE_LOGIN_URL = buildLoginUrl(APP_PATH.STUDIO.STORY.SIMPLE);
 
 /**
- * 세션 조회로 게스트가 확정된 뒤 버튼을 눌러 로그인 시트가 뜨는지 본다. 판정 전에 눌리면 버튼이 원래 이동을
- * 하므로, 그때는 진입부터 다시 시도한다.
+ * 세션 응답을 붙잡아 회원인지 게스트인지 정해지지 않은 상태를 만든다. 먼저 목킹해 둔 세션으로 응답한다.
  *
  * @param page 대상 페이지
- * @param path 처음 들어갈 주소
- * @param press 로그인 시트를 띄울 버튼을 누르는 동작
+ * @returns 붙잡은 응답을 보내는 함수
  */
-const openLoginSheetAsGuest = async (
-  page: Page,
-  path: string,
-  press: () => Promise<void>,
-) => {
-  await expect(async () => {
-    const session = page.waitForResponse('**/api/auth/session');
+const holdSession = async (page: Page) => {
+  let release = () => {};
+  const released = new Promise<void>((resolve) => {
+    release = resolve;
+  });
 
-    await page.goto(path);
-    await session;
-    await press();
-    await expect(loginSheet(page)).toBeVisible({ timeout: 2_000 });
-  }).toPass({ timeout: 20_000 });
+  await page.route(SESSION, async (route) => {
+    await released;
+    await route.fallback();
+  });
+
+  return () => release();
 };
+
+/**
+ * 화면에 들어가 세션 조회가 나갈 때까지 기다린다. 조회는 하이드레이션 뒤에 나가므로 이때부터 버튼이 동작한다.
+ *
+ * @param page 대상 페이지
+ * @param path 들어갈 주소
+ */
+const gotoUntilSessionRequest = async (page: Page, path: string) => {
+  const sessionRequest = page.waitForRequest(SESSION);
+
+  await page.goto(path);
+  await sessionRequest;
+};
+
+const modeCard = (page: Page, title: string) =>
+  page.getByRole('link', { name: new RegExp(title) });
 
 test.describe('스토리 제작 게스트 로그인 게이트', () => {
   test('게스트가 제작 탭의 만들기 버튼을 누르면 이동하지 않고 로그인 시트를 연다 (STORY-GATE-01)', async ({
@@ -79,26 +97,22 @@ test.describe('스토리 제작 게스트 로그인 게이트', () => {
       await route.fulfill({ json: [story] });
     });
 
-    await openLoginSheetAsGuest(page, APP_PATH.MAIN.STUDIO, () =>
-      page
-        .getByRole('link', { name: CREATE_STORY_FAB_COPY.accessibleLabel })
-        .click(),
-    );
+    await page.goto(APP_PATH.MAIN.STUDIO);
+    await page
+      .getByRole('link', { name: CREATE_STORY_FAB_COPY.accessibleLabel })
+      .click();
 
+    await expect(loginSheet(page)).toBeVisible();
     await expect(page).toHaveURL(new RegExp(`${APP_PATH.MAIN.STUDIO}$`));
   });
 
   test('게스트가 제작 방식 선택에서 간편 제작을 고르면 이동하지 않고 로그인 시트를 연다 (STORY-GATE-02)', async ({
     page,
   }) => {
-    await openLoginSheetAsGuest(page, APP_PATH.STUDIO.STORY.SELECT, () =>
-      page
-        .getByRole('link', {
-          name: new RegExp(STORY_MODE_SELECT_COPY.simple.title),
-        })
-        .click(),
-    );
+    await gotoUntilSessionRequest(page, APP_PATH.STUDIO.STORY.SELECT);
+    await modeCard(page, STORY_MODE_SELECT_COPY.simple.title).click();
 
+    await expect(loginSheet(page)).toBeVisible();
     await expect(page).toHaveURL(
       new RegExp(`${APP_PATH.STUDIO.STORY.SELECT}$`),
     );
@@ -197,5 +211,98 @@ test.describe('스토리 제작 게스트 로그인 게이트', () => {
       'aria-pressed',
       'true',
     );
+  });
+
+  test('세션을 확인하기 전에 누른 만들기 버튼은 이동하지 않고, 게스트로 확정되면 로그인 시트를 연다 (STORY-GATE-10)', async ({
+    page,
+  }) => {
+    // 목록은 세션을 기다리지만 완성 중 카드가 있으면 만들기 버튼이 먼저 보인다.
+    await seedStoryCompletionRequests(page, [
+      {
+        stage: 'STORY_COMPLETION',
+        requestId: 'completion-1',
+        generationRequest: {
+          requestId: 'generation-1',
+          genreTagIds: [1],
+          protagonist: { featureTagIds: [2] },
+        },
+        generationResult: { simpleCreationId: 1001, storylines: [] },
+        selectedStoryline: { id: 101 },
+        completionRequest: {
+          requestId: 'completion-1',
+          simpleCreationId: 1001,
+          storylineId: 101,
+        },
+      },
+    ]);
+    await page.route(CREATION_REQUEST, async (route) => {
+      await route.fulfill({
+        json: { stage: 'STORY_COMPLETION', status: 'PENDING', result: null },
+      });
+    });
+
+    const releaseSession = await holdSession(page);
+
+    await gotoUntilSessionRequest(page, APP_PATH.MAIN.STUDIO);
+    await page
+      .getByRole('link', { name: CREATE_STORY_FAB_COPY.accessibleLabel })
+      .click();
+    // 이동이 일어났다면 주소가 바뀔 시간을 준 뒤, 아직 시트도 이동도 없는지 본다.
+    await page.waitForTimeout(500);
+    await expect(page).toHaveURL(new RegExp(`${APP_PATH.MAIN.STUDIO}$`));
+    await expect(loginSheet(page)).toHaveCount(0);
+
+    releaseSession();
+
+    await expect(loginSheet(page)).toBeVisible();
+    await expect(page).toHaveURL(new RegExp(`${APP_PATH.MAIN.STUDIO}$`));
+  });
+
+  test('세션을 확인하기 전에 고른 제작 방식은 이동하지 않고, 게스트로 확정되면 로그인 시트를 연다 (STORY-GATE-10)', async ({
+    page,
+  }) => {
+    const releaseSession = await holdSession(page);
+
+    await gotoUntilSessionRequest(page, APP_PATH.STUDIO.STORY.SELECT);
+    await modeCard(page, STORY_MODE_SELECT_COPY.simple.title).click();
+    await page.waitForTimeout(500);
+    await expect(page).toHaveURL(
+      new RegExp(`${APP_PATH.STUDIO.STORY.SELECT}$`),
+    );
+    await expect(loginSheet(page)).toHaveCount(0);
+
+    releaseSession();
+
+    await expect(loginSheet(page)).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(loginSheet(page)).toHaveCount(0);
+    await expect(page).toHaveURL(
+      new RegExp(`${APP_PATH.STUDIO.STORY.SELECT}$`),
+    );
+  });
+
+  test('세션을 확인하기 전에 고른 제작 방식은 회원으로 확정되면 다시 누르지 않아도 열린다 (STORY-GATE-10)', async ({
+    page,
+  }) => {
+    await page.route(TAGS, async (route) => {
+      await route.fulfill({ json: [] });
+    });
+    await mockMemberSession(page);
+
+    const releaseSession = await holdSession(page);
+
+    await gotoUntilSessionRequest(page, APP_PATH.STUDIO.STORY.SELECT);
+    await modeCard(page, STORY_MODE_SELECT_COPY.simple.title).click();
+    await page.waitForTimeout(500);
+    await expect(page).toHaveURL(
+      new RegExp(`${APP_PATH.STUDIO.STORY.SELECT}$`),
+    );
+
+    releaseSession();
+
+    await expect(page).toHaveURL(
+      new RegExp(`${APP_PATH.STUDIO.STORY.SIMPLE}$`),
+    );
+    await expect(loginSheet(page)).toHaveCount(0);
   });
 });

@@ -1,6 +1,6 @@
 'use client';
 
-import { type MouseEvent, type ReactNode, useEffect, useState } from 'react';
+import { type MouseEvent, type ReactNode, useEffect } from 'react';
 
 import { AnimatePresence, m, useReducedMotion } from 'motion/react';
 import { useRouter } from 'next/navigation';
@@ -12,6 +12,7 @@ import { RetryListStatus } from '@/components/common/retry-list-status';
 import { APP_PATH } from '@/constants/app-path';
 import { TOAST_MESSAGE } from '@/constants/toast-message';
 import { LoginRequiredSheet } from '@/features/auth/_shared/components/login-required-sheet';
+import { useLoginGate } from '@/features/auth/_shared/hooks/use-login-gate';
 import { useMemberAccess } from '@/features/auth/_shared/hooks/use-member-access';
 import { CreateTutorialDialog } from '@/features/stories/_shared/components/create-tutorial-dialog';
 import { STORY_LIST_ERROR_TITLE } from '@/features/stories/_shared/constants/story-list';
@@ -48,13 +49,14 @@ import { SubmissionCard } from './submission-card';
  * - 목록, 초안, 제출본 중 하나라도 불러오는 중이면 진행 중 구역과 스토리를 비우고, 지연된 뒤에만 골격을 보인다.
  *   완성 중 카드가 있으면 골격 대신 그 카드를 계속 보인다.
  * - 제작은 회원 전용이라 게스트가 만들기 버튼을 누르면 이동 대신 로그인 시트를 연다. 로그인하면 이 목록으로 돌아온다.
+ *   세션을 확인하기 전에 누르면 확인이 끝난 뒤 시트를 열거나 이동한다.
  * - 회원이 초안 상한에 닿았으면 만들기 버튼이 이동 대신 오류 토스트를 띄운다.
  * - 완성 중 카드가 보이면 간편 제작 첫 진입 안내의 완성 중 단계를 띄운다.
  */
 export function CreatedStoryList() {
   const router = useRouter();
-  const { isMember, isGuest } = useMemberAccess();
-  const [isLoginOpen, setIsLoginOpen] = useState(false);
+  const { isMember } = useMemberAccess();
+  const { canEnter, isLoginOpen, setIsLoginOpen } = useLoginGate();
   const { stories, isLoading, isError, isEmpty, refetch } = useCreatedStories();
   const local = useCreationRecords();
   const submissionList = useStorySubmissions();
@@ -109,16 +111,7 @@ export function CreatedStoryList() {
     transition: { duration: shouldReduceMotion ? 0 : 0.2, ease: 'easeOut' },
   } as const;
 
-  const handleCreateClick = (event: MouseEvent<HTMLAnchorElement>) => {
-    event.preventDefault();
-    track('client_storyList_createButton_clicked', { source: 'fab' });
-
-    if (isGuest) {
-      setIsLoginOpen(true);
-
-      return;
-    }
-
+  const openModeSelect = () => {
     if (isMember && !isDraftsLoading && draftItems.length >= DRAFT_CARD_LIMIT) {
       toast.error(TOAST_MESSAGE.STORY_DRAFT_CARD_LIMIT_REACHED);
 
@@ -128,6 +121,13 @@ export function CreatedStoryList() {
     // 새로 만들기는 초안을 이어 열지 않는다. 게스트가 초안 재개에서 로그인을 그만둬 남은 재개 의도를 지운다.
     clearDraftResumeIntent();
     router.push(APP_PATH.STUDIO.STORY.SELECT);
+  };
+
+  const handleCreateClick = (event: MouseEvent<HTMLAnchorElement>) => {
+    event.preventDefault();
+    track('client_storyList_createButton_clicked', { source: 'fab' });
+
+    if (canEnter(openModeSelect)) openModeSelect();
   };
 
   const showsEmptyNotice =
