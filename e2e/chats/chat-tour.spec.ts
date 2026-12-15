@@ -1,7 +1,9 @@
 import { type Page } from '@playwright/test';
 
+import { LOGIN_COPY } from '@/features/auth/_shared/constants/login';
 import { getChatTourSteps } from '@/features/chats/room/components/tour/tour-steps';
 
+import { oneLine } from '../fixtures/copy';
 import { expect, skipChatTour, test } from '../fixtures/test';
 
 // 채팅 화면 안내 투어(KNK-694): 턴 0개 첫 진입 시 자동 노출, 헤더 메뉴로 재열람.
@@ -109,6 +111,32 @@ test.describe('채팅 화면 안내 투어', () => {
       page.getByText('안개 낀 계곡 앞에 한 용사가 섰다.'),
     ).toBeVisible();
     await expect(tour).toBeHidden();
+  });
+
+  test('게스트가 투어를 닫고 보내면 로그인 시트만 뜨고 투어는 겹치지 않는다 (CHAT-TOUR-09)', async ({
+    page,
+  }) => {
+    await setPlainInputMode(page);
+    await page.goto('/chats/c1');
+
+    const tour = page.getByRole('dialog', { name: '채팅 화면 안내' });
+
+    // 화면이 준비되면 사용자가 아무것도 보내기 전에 투어가 먼저 열린다.
+    await expect(tour).toBeVisible();
+    await tour.getByRole('button', { name: '건너뛰기' }).click();
+    await expect(tour).toBeHidden();
+
+    await page
+      .getByPlaceholder('이야기를 어떻게 이어갈까요?')
+      .fill('문을 연다');
+    await page.getByRole('button', { name: '전송', exact: true }).click();
+
+    await expect(
+      page
+        .getByRole('dialog')
+        .getByRole('heading', { name: oneLine(LOGIN_COPY.title) }),
+    ).toBeVisible();
+    await expect(tour).toHaveCount(0);
   });
 });
 

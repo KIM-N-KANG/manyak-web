@@ -10,14 +10,11 @@ import {
 import { CREATION_PROGRESS_CARD_COPY } from '@/features/studio/menu/constants';
 
 import { mockApi } from '../fixtures/api-mock';
-import { readCreationStorage } from '../fixtures/storage';
 import {
-  expect,
-  mockGuestConsents,
-  mockGuestSession,
-  mockMemberSession,
-  test,
-} from '../fixtures/test';
+  readCreationStorage,
+  seedPendingCreationRequests,
+} from '../fixtures/storage';
+import { expect, mockMemberSession, test } from '../fixtures/test';
 import { waitForToastToClose } from '../fixtures/toast';
 
 const draft: KeywordDraftRecord = {
@@ -127,9 +124,11 @@ test('DB를 열 수 없으면 입력을 표시하지 않고 실패와 재시도�
 test('용량 초과 시 임시 저장 완료로 표시하지 않고 생성 제출을 막는다 (STORY-DRAFT-15)', async ({
   page,
 }) => {
-  // 기기 안 저장소의 용량 초과는 기기 안에 저장하는 게스트 세션에서 본다. 회원의 새 세션은 서버에 저장한다.
-  await mockGuestSession(page);
-  await mockGuestConsents(page, false);
+  // 기기 안 저장소의 용량 초과는 기기 안에 저장하는 세션에서 본다. 회원의 새 세션은 서버에 저장하므로
+  // 서버 초안과 연결 없는 기존 기기 안 초안을 이어서 만든다.
+  await seedPendingCreationRequests(page, [
+    { ...draft, snapshot: { ...draft.snapshot, selectedGenreTagIds: [] } },
+  ]);
   await page.route('**/api/v1/stories/simple/tags', (route) =>
     route.fulfill({
       json: [
@@ -138,7 +137,10 @@ test('용량 초과 시 임시 저장 완료로 표시하지 않고 생성 제�
       ],
     }),
   );
-  await page.goto(APP_PATH.STUDIO.STORY.SIMPLE);
+  await page.goto(APP_PATH.MAIN.STUDIO);
+  await page
+    .getByRole('button', { name: CREATION_PROGRESS_CARD_COPY.resume })
+    .click();
   await expect(page.getByRole('button', { name: '판타지' })).toBeVisible();
   await page.evaluate(() => {
     const put = IDBObjectStore.prototype.put;
@@ -166,16 +168,16 @@ test('용량 초과 시 임시 저장 완료로 표시하지 않고 생성 제�
     page,
     page.getByText(TOAST_MESSAGE.STORY_DRAFT_SAVE_FAILED),
   );
-  // 저장하지 못했으니 닫기는 저장하지 않은 입력 경고다.
+  // 저장하지 못했으니 닫기는 임시 저장 뒤 고친 입력이 남았다는 경고다.
   await page.getByRole('button', { name: '스토리 만들기 닫기' }).click();
 
   const exitDialog = page.getByRole('alertdialog');
 
   await expect(
-    exitDialog.getByText(DRAFT_EXIT_WARNING_COPY.unsavedNew.description),
+    exitDialog.getByText(DRAFT_EXIT_WARNING_COPY.unsaved.description),
   ).toBeVisible();
   await exitDialog
-    .getByRole('button', { name: DRAFT_EXIT_WARNING_COPY.unsavedNew.cancel })
+    .getByRole('button', { name: DRAFT_EXIT_WARNING_COPY.unsaved.cancel })
     .click();
   await expect(exitDialog).toBeHidden();
 

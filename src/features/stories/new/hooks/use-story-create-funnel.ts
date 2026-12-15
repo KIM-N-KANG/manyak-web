@@ -29,7 +29,7 @@ import type {
 import { API_ERROR_CODE } from '@/constants/api-error-code';
 import { APP_PATH } from '@/constants/app-path';
 import { TOAST_MESSAGE } from '@/constants/toast-message';
-import { useGuestConsent } from '@/features/auth/_shared/components/guest-consent-provider';
+import { useMemberAccess } from '@/features/auth/_shared/hooks/use-member-access';
 import { resolvePaymentRequiredReason } from '@/features/auth/_shared/utils/guest-limit-error';
 import {
   getTrialRemaining,
@@ -149,7 +149,7 @@ export function useStoryCreateFunnel() {
   const [isPersisting, setIsPersisting] = useState(false);
   const queryClient = useQueryClient();
   const { status: sessionStatus } = useSession();
-  const requestConsent = useGuestConsent();
+  const { isMember, isGuest } = useMemberAccess();
   const trials = useTrials();
   const [guestLimitOpen, setGuestLimitOpen] = useState(false);
   const [creditShortageOpen, setCreditShortageOpen] = useState(false);
@@ -159,7 +159,6 @@ export function useStoryCreateFunnel() {
   const creditBalance =
     meData?.status === 200 ? meData.data.creditBalance : undefined;
   const storyCreationCost = useCreditPolicy()?.storyCreationCost;
-  const awaitingAccess = useRef(false);
   const [step, setStep] = useState<StoryCreateStep>('keyword');
   const [generationRequest, setGenerationRequest] =
     useState<GenerateSimpleStorylinesRequest | null>(null);
@@ -268,48 +267,43 @@ export function useStoryCreateFunnel() {
     !hasLeftForCreateRef.current &&
     getCreationEpoch() === epoch;
 
-  const canGenerate = async (kind: TrialKind | null) => {
-    if (
-      awaitingAccess.current ||
-      storageBusy.current ||
-      !draft.isEntryResolved ||
-      getCreationEpoch() !== epoch
-    )
+  /**
+   * 생성과 완성 요청을 보내도 되는지 확인하고, 막히면 해당 시트를 연다.
+   *
+   * @remarks
+   * 제작은 회원 전용이다. 진입 게이트가 게스트를 로그인 화면으로 보내지만, 제작 도중 세션이 끊겨 게스트가 되면
+   * 여기서 로그인 시트를 연다. 회원으로 판정되기 전에는 열지 않는다.
+   *
+   * @param kind 아는 잔액으로 걸러 볼 체험 종류. 이미 만든 스토리로 채팅만 다시 여는 재시도는 null이다
+   * @returns 진행해도 되면 true, 저장 중이거나 게스트, 회원 판정 전, 아는 잔액 부족이면 false
+   */
+  const canGenerate = (kind: TrialKind | null) => {
+    if (storageBusy.current || !draft.isEntryResolved || !isFunnelActive())
       return false;
 
-    awaitingAccess.current = true;
+    if (isGuest) {
+      setGuestLimitOpen(true);
 
-    try {
-      if (!(await requestConsent()) || !isFunnelActive()) return false;
-
-      if (
-        kind !== null &&
-        sessionStatus === 'unauthenticated' &&
-        getTrialRemaining(trials, kind) === 0
-      ) {
-        setGuestLimitOpen(true);
-
-        return false;
-      }
-
-      // 서버도 402로 막지만 완성 요청은 보내자마자 제작 탭으로 떠나므로, 아는 잔액으로 먼저 걸러 퍼널에서 안내한다.
-      if (
-        kind === 'storyCreation' &&
-        isStoryCreationCreditShort({
-          balance: creditBalance,
-          cost: storyCreationCost,
-          trialRemaining: getTrialRemaining(trials, kind),
-        })
-      ) {
-        setCreditShortageOpen(true);
-
-        return false;
-      }
-
-      return true;
-    } finally {
-      awaitingAccess.current = false;
+      return false;
     }
+
+    if (!isMember) return false;
+
+    // 서버도 402로 막지만 완성 요청은 보내자마자 제작 탭으로 떠나므로, 아는 잔액으로 먼저 걸러 퍼널에서 안내한다.
+    if (
+      kind === 'storyCreation' &&
+      isStoryCreationCreditShort({
+        balance: creditBalance,
+        cost: storyCreationCost,
+        trialRemaining: getTrialRemaining(trials, kind),
+      })
+    ) {
+      setCreditShortageOpen(true);
+
+      return false;
+    }
+
+    return true;
   };
 
   const simpleStoryTags = useGetSimpleStoryTags();
@@ -928,7 +922,7 @@ export function useStoryCreateFunnel() {
   async function handleGenerateStorylines(
     request: Omit<GenerateSimpleStorylinesRequest, 'requestId'>,
   ) {
-    if (!(await canGenerate('storylineGeneration'))) return;
+    if (!canGenerate('storylineGeneration')) return;
 
     track('client_storyCreate_storyGeneration_requested');
     await requestGenerateStorylines(request);
@@ -939,7 +933,7 @@ export function useStoryCreateFunnel() {
       return;
     }
 
-    if (!(await canGenerate('storylineGeneration'))) return;
+    if (!canGenerate('storylineGeneration')) return;
 
     if (typeof simpleCreationId === 'number') {
       track('client_storyCreate_regenerateButton_clicked', {
@@ -1034,8 +1028,7 @@ export function useStoryCreateFunnel() {
       return;
     }
 
-    if (!(await canGenerate(createdStoryId === null ? 'storyCreation' : null)))
-      return;
+    if (!canGenerate(createdStoryId === null ? 'storyCreation' : null)) return;
 
     setHasCompleteStoryError(false);
 

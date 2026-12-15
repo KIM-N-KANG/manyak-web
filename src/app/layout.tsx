@@ -29,7 +29,6 @@ import {
 } from '@/constants/site';
 import { AutoMigration } from '@/features/auth/_shared/components/auto-migration';
 import { ConsentGate } from '@/features/auth/_shared/components/consent-gate';
-import { GuestConsentProvider } from '@/features/auth/_shared/components/guest-consent-provider';
 import { MarketingConsentSheet } from '@/features/my/_shared/components/marketing-consent-sheet';
 import { PushTokenSync } from '@/features/my/_shared/components/push-token-sync';
 import { InviteOnboardingSheet } from '@/features/my/invite/components/invite-onboarding-sheet';
@@ -73,7 +72,7 @@ export const viewport: Viewport = {
  *
  * @remarks
  * `ConsentGate`는 세션과 쿼리를 읽으므로 `AuthSessionProvider`, `QueryProvider` 안에 두고,
- * `GuestConsentProvider`는 `ConsentGate`가 내려주는 회원 접근 상태를 쓰므로 그 안에 둔다.
+ * 회원 접근 상태를 쓰는 화면과 전역 시트는 모두 `ConsentGate` 안에 둔다.
  * 라우트 화면은 앱 프레임 안의 `APP_SCREEN_ID` 요소에 그려지고, 토스트와 화면을 그리지 않는
  * 동기화 컴포넌트, 전역 시트는 프레임 밖 형제로 둔다.
  */
@@ -116,27 +115,25 @@ export default function RootLayout({
                 <ThemeProvider>
                   <MotionProvider>
                     <ConsentGate>
-                      <GuestConsentProvider>
+                      <div
+                        id={APP_FRAME_ID}
+                        className="relative mx-auto flex h-dvh min-h-0 w-full max-w-md flex-col overflow-hidden bg-background">
+                        <AppBanner />
                         <div
-                          id={APP_FRAME_ID}
-                          className="relative mx-auto flex h-dvh min-h-0 w-full max-w-md flex-col overflow-hidden bg-background">
-                          <AppBanner />
-                          <div
-                            id={APP_SCREEN_ID}
-                            className="relative flex min-h-0 flex-1 flex-col outline-none">
-                            {children}
-                          </div>
-                          <InAppBrowserObserver />
+                          id={APP_SCREEN_ID}
+                          className="relative flex min-h-0 flex-1 flex-col outline-none">
+                          {children}
                         </div>
-                        <Toaster />
-                        <AnalyticsUserSync />
-                        <SessionExpiryWatcher />
-                        <InAppNavigationTracker />
-                        <AutoMigration />
-                        <InviteOnboardingSheet />
-                        <PushTokenSync />
-                        <MarketingConsentSheet />
-                      </GuestConsentProvider>
+                        <InAppBrowserObserver />
+                      </div>
+                      <Toaster />
+                      <AnalyticsUserSync />
+                      <SessionExpiryWatcher />
+                      <InAppNavigationTracker />
+                      <AutoMigration />
+                      <InviteOnboardingSheet />
+                      <PushTokenSync />
+                      <MarketingConsentSheet />
                     </ConsentGate>
                   </MotionProvider>
                 </ThemeProvider>

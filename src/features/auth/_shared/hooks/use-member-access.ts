@@ -11,21 +11,24 @@ export type MemberAccess = {
   isMember: boolean;
   /** 세션이 비로그인으로 확정된 상태다. 보호 기능 시도에는 로그인 시트를 연다. */
   isGuest: boolean;
+  /** 인증됐지만 동의 조회가 403이라 회원이 될 수 없는 상태(정지 계정 등)다. 기다려도 회원으로 바뀌지 않는다. */
+  isRestricted: boolean;
 };
 
 /**
- * 프로바이더 밖의 기본값은 둘 다 false다. 판정 전·컨텍스트 밖에서는 회원 기능을 열지도,
+ * 프로바이더 밖의 기본값은 모두 false다. 판정 전·컨텍스트 밖에서는 회원 기능을 열지도,
  * 로그인 시트를 띄우지도 않는 fail-closed 상태로 둔다.
  */
 export const MemberAccessContext = createContext<MemberAccess>({
   isMember: false,
   isGuest: false,
+  isRestricted: false,
 });
 
 /**
  * 동의 게이트가 판정한 회원 접근 상태를 읽는다.
  *
- * @returns 회원 여부와 게스트 확정 여부
+ * @returns 회원 여부, 게스트 확정 여부와 이용 제한 여부
  */
 export function useMemberAccess(): MemberAccess {
   return useContext(MemberAccessContext);
