@@ -371,6 +371,8 @@ describe('법적 문서 콘텐츠', () => {
     expect(text).toContain('스토리라인·채팅·선택지 생성, 대화 요약(대체 경로)');
     expect(text).toContain('OpenAI, DeepSeek 또는 Google Gemini API');
     expect(text).toContain('이미지 파일과 주소는 보내지 않음');
+    expect(text).toContain('회원 ID·이메일·기기 ID는 보내지 않음');
+    expect(text).toContain('미국 등 Google이 시설을 운영하는 국가');
   });
 
   it('개인정보 처리방침은 일본 오사카 리전의 서버와 R2 저장을 국외 이전으로 고지한다', () => {
