@@ -10,8 +10,8 @@ import type { LegalDocument } from '../types';
  */
 export const privacyContent: LegalDocument = {
   title: '개인정보 처리방침',
-  effectiveDate: '2026-12-14',
-  version: 'v1.13',
+  effectiveDate: '2026-12-15',
+  version: 'v1.14',
   intro:
     '개인정보처리자인 나그네랩(대표 강경현, 이하 "운영자")은 「개인정보 보호법」 등 관련 법령을 준수하며, 마냑 웹, Android 앱과 iOS 앱 이용자의 개인정보를 보호하고 관련 고충을 처리하기 위하여 다음과 같이 개인정보 처리방침을 수립·공개합니다.',
   sections: [
@@ -173,12 +173,14 @@ export const privacyContent: LegalDocument = {
             'Vercel, Inc.: 웹 애플리케이션 호스팅, 서버 렌더링과 BFF 요청 처리',
             'Cloudflare, Inc.: DNS, 트래픽 중계, 전송 최적화와 보안, 이미지 파일과 데이터베이스 백업 저장, CDN 운영, 문의처 이메일(contact@manyak.app)의 Gmail 전달',
             'OpenAI, L.L.C.: 스토리 구성과 인물 이미지 등 AI 콘텐츠 생성',
-            'Hangzhou DeepSeek Artificial Intelligence Co., Ltd.: 스토리라인·채팅·선택지 등 AI 콘텐츠 생성',
+            'Hangzhou DeepSeek Artificial Intelligence Co., Ltd.: 스토리라인·채팅·선택지 등 AI 콘텐츠 생성, 대화 요약(대체 경로)',
+            'Anthropic, PBC: 채팅 대화 요약 생성',
+            'TypeSafe AI, Inc.: 채팅 중 인물 이미지 선택',
             'Langfuse GmbH: AI 요청·응답 트레이스 저장, 품질 점검과 평가 데이터·지표 관리',
             'Amplitude, Inc.: 서비스 이용 통계와 유입·기능 사용 분석',
             'Functional Software, Inc. (Sentry): 오류·성능 모니터링과 세션 리플레이',
             'Slack Technologies, LLC: 운영 알림(새 피드백, 가입, 결제와 환불, 신고, 검수 보류)',
-            'Google LLC (Google Forms·Sheets, Gmail, Google Cloud Pub/Sub, Firebase): 피드백 사본 저장과 관리, 문의처 이메일의 수신과 보관, Google Play 결제 알림의 서버 전달, 푸시 알림 전달(Firebase Cloud Messaging), Android와 iOS 앱 오류 수집(Firebase Crashlytics)',
+            'Google LLC (Google Forms·Sheets, Gmail, Google Cloud Pub/Sub, Firebase, Gemini API): 피드백 사본 저장과 관리, 문의처 이메일의 수신과 보관, Google Play 결제 알림의 서버 전달, 푸시 알림 전달(Firebase Cloud Messaging), Android와 iOS 앱 오류 수집(Firebase Crashlytics), 스토리라인·스토리 구성·채팅 등 AI 콘텐츠 생성(Gemini API)',
             'Apple Inc.: iOS 앱 푸시 알림 전달(Apple Push Notification service)',
           ],
         },
@@ -202,12 +204,14 @@ export const privacyContent: LegalDocument = {
             'Vercel, Inc. (일본(오사카 리전에서 처리), 미국, privacy@vercel.com): 웹 요청, IP·브라우저·세션 정보와 요청에 포함된 서비스 데이터 / 웹 호스팅·BFF 처리 / 서비스 이용 시 네트워크 전송 / 운영자 프로젝트에서 목적 달성 시까지, 운영자가 보관하는 데이터는 최대 1년',
             'Cloudflare, Inc. (미국 및 접속지 인접 네트워크, 아시아 태평양 지역(R2 저장), privacyquestions@cloudflare.com): IP 주소, 도메인·요청·기기·보안 정보, 업로드 이미지 파일과 데이터베이스 백업, 문의처 이메일로 보낸 메일의 발신 이메일 주소와 내용 / DNS·트래픽 중계·보안, 파일과 백업 저장, 문의처 이메일 전달 / 서비스 접속 시 네트워크 전송과 상시 저장, 이용자가 문의처로 이메일을 보낼 때 전송 / 네트워크 정보는 제공자 보안·네트워크 로그 정책 또는 위탁계약 종료 시까지, 이미지 파일은 제4항 보유기간 종료 시까지, 데이터베이스 백업은 최대 7일, 이메일과 전달 기록은 전달 처리와 제공자 로그 정책에 따른 기간까지',
             'OpenAI, L.L.C. (미국, privacy.openai.com): 스토리 설정·인물 정보·채팅 맥락·이미지 프롬프트와 AI 응답 / 텍스트·이미지 생성 / AI 기능 요청 시 API 전송 / 기본 API 악용 방지 로그 최대 30일(법령상 예외 제외), API 입력·출력은 기본적으로 OpenAI 모델 훈련에 사용되지 않음',
-            'Hangzhou DeepSeek Artificial Intelligence Co., Ltd. (중국, privacy@deepseek.com): 스토리 설정·채팅 메시지·대화 맥락과 AI 응답 / 스토리라인·채팅·선택지 생성 / AI 기능 요청 시 API 전송 / 제공자의 처리 목적 달성 또는 관련 법령상 기간까지. 제공자 정책상 네트워크 로그는 6개월 이상 보관될 수 있으며 모델 최적화·훈련 이용 거부 요청이 가능함',
+            'Hangzhou DeepSeek Artificial Intelligence Co., Ltd. (중국, privacy@deepseek.com): 스토리 설정·채팅 메시지·대화 맥락과 AI 응답 / 스토리라인·채팅·선택지 생성, 대화 요약(대체 경로) / AI 기능 요청 시 API 전송 / 제공자의 처리 목적 달성 또는 관련 법령상 기간까지. 제공자 정책상 네트워크 로그는 6개월 이상 보관될 수 있으며 모델 최적화·훈련 이용 거부 요청이 가능함',
+            'Anthropic, PBC (미국, privacy@anthropic.com): 기존 대화 요약, 아직 요약하지 않은 채팅 메시지와 AI 응답(이용자가 정한 주인공·페르소나 이름이 포함될 수 있으며, 회원 ID·이메일·기기 ID는 보내지 않음) / 채팅 대화 요약 생성 / 채팅이 일정 턴 수만큼 진행되어 대화 요약을 갱신할 때 API 전송 / API 입력과 출력은 받거나 생성한 날부터 30일 안에 삭제. 다만 이용 정책 위반으로 표시된 경우 최대 2년',
+            'TypeSafe AI, Inc. (미국, privacy@typesafe.ai): 대사한 인물의 이름, 제작자가 등록한 그 인물의 이미지 이름, 직전 2턴과 이번 턴의 이용자 메시지와 AI 응답(이미지 파일과 주소는 보내지 않음)(이용자가 정한 주인공·페르소나 이름이 포함될 수 있으며, 회원 ID·이메일·기기 ID는 보내지 않음) / 채팅 중 인물 이미지 선택 / 등록된 이미지가 2장 이상인 인물이 대사한 채팅 턴마다 API 전송 / 위탁계약 기간 동안 서비스 제공에 필요한 기간까지. 다만 제공자 약관에 따라 부정 이용과 악용 감시, 법령 준수에 필요한 범위에서는 정해진 기한 없이 보관될 수 있음',
             'Langfuse GmbH (일본 리전 저장, privacy@langfuse.com): 스토리 설정·채팅 메시지·AI 응답·프롬프트 원문, 기기 식별자 해시, 요청·세션 식별자와 품질 메타데이터 / AI 품질 점검·평가 데이터와 지표 관리 / AI 요청·응답 발생 시 전송 / 수집일부터 1년',
             'Amplitude, Inc. (미국, privacy@amplitude.com): 기기 식별자, 로그인한 경우 회원 공개 식별자, iOS 앱의 앱 공급업체 식별자(IDFV), 세션·유입·페이지 조회·기능 이용 이벤트와 기기 정보(입력 원문 제외) / 서비스 이용 분석 / 서비스 이용 이벤트 발생 시 전송 / 수집일부터 최대 1년',
             'Functional Software, Inc. (미국, sentry.io/privacy): IP·쿠키·URL·기기·브라우저 정보, 오류·성능 맥락, 마스킹된 화면 구조와 상호작용(입력 원문은 기본 마스킹) / 오류 모니터링·재현 / 표본 세션 또는 오류 발생 시 전송 / 수집일부터 최대 1년',
             'Slack Technologies, LLC (미국, privacy@slack.com): 닉네임 앞 12자, 가입 수단과 재가입 여부, 상품, 이프 수량, 결제 금액, 결제와 환불 상태, 피드백 본문, 신고 사유와 스토리 제목 앞 20자, 검수 보류의 제출 종류, 사유와 시도 횟수, 플랫폼(결제는 주문에 저장한 요청 플랫폼, 없으면 결제 채널로 정한 플랫폼), 국가 코드(결제는 스토어가 알려준 결제 국가, 없으면 요청 국가), 요청의 Accept-Language 헤더에서 추출한 언어 코드, 앱 또는 웹 버전, 관리자 화면 링크(링크 주소에 회원, 주문, 스토리 또는 제출본의 공개 식별자가 포함되며 알림 본문에는 공개 식별자를 싣지 않음) / 운영 알림 / 해당 사건 직후 전송 / 전송일부터 1년',
-            'Google LLC (미국, policies.google.com/privacy): 피드백 본문·선택 이메일·플랫폼·앱 버전 / Google Forms·Sheets 피드백 보관·관리 / 피드백 제출 직후 전송 / 제출일부터 1년. 문의처 이메일로 받은 권리 행사, 청약철회와 환불 요청의 발신 이메일 주소와 요청 내용, 확인 자료 / Gmail 수신과 보관 / 이용자가 이메일을 보낼 때 전송 / 제4항의 이메일 문의와 요청 정보 보유기간까지. Google Play 결제 알림의 구매 토큰, 주문 ID 등 알림 정보 / Google Cloud Pub/Sub를 통한 서버 전달 / 앱 결제나 환불이 발생할 때 전송 / 서버가 받으면 즉시, 서버로 전달되지 않으면 최대 7일 후 삭제. 푸시 등록 토큰과 알림 제목, 본문 등 알림 내용 / Firebase Cloud Messaging 푸시 알림 전달 / 알림 발송 시 전송 / 기기에 전달되면 삭제, 전달되지 않으면 최대 28일 후 삭제. 앱 오류 기록, 기기 모델, OS와 앱 버전, 로그인한 경우 회원 공개 식별자, 오류 직전의 화면 이름과 이용 기록, 관련 스토리, 채팅과 제작 식별자, 요청 식별자 / Firebase Crashlytics 앱 오류 수집 / 앱 오류가 발생하거나 앱을 다시 실행할 때 전송 / 수집일부터 90일',
+            'Google LLC (미국, policies.google.com/privacy): 피드백 본문·선택 이메일·플랫폼·앱 버전 / Google Forms·Sheets 피드백 보관·관리 / 피드백 제출 직후 전송 / 제출일부터 1년. 문의처 이메일로 받은 권리 행사, 청약철회와 환불 요청의 발신 이메일 주소와 요청 내용, 확인 자료 / Gmail 수신과 보관 / 이용자가 이메일을 보낼 때 전송 / 제4항의 이메일 문의와 요청 정보 보유기간까지. Google Play 결제 알림의 구매 토큰, 주문 ID 등 알림 정보 / Google Cloud Pub/Sub를 통한 서버 전달 / 앱 결제나 환불이 발생할 때 전송 / 서버가 받으면 즉시, 서버로 전달되지 않으면 최대 7일 후 삭제. 푸시 등록 토큰과 알림 제목, 본문 등 알림 내용 / Firebase Cloud Messaging 푸시 알림 전달 / 알림 발송 시 전송 / 기기에 전달되면 삭제, 전달되지 않으면 최대 28일 후 삭제. 앱 오류 기록, 기기 모델, OS와 앱 버전, 로그인한 경우 회원 공개 식별자, 오류 직전의 화면 이름과 이용 기록, 관련 스토리, 채팅과 제작 식별자, 요청 식별자 / Firebase Crashlytics 앱 오류 수집 / 앱 오류가 발생하거나 앱을 다시 실행할 때 전송 / 수집일부터 90일. 스토리 설정·인물 정보·채팅 메시지·대화 맥락과 AI 응답(이용자가 정한 주인공·페르소나 이름이 포함될 수 있으며, 회원 ID·이메일·기기 ID는 보내지 않음) / Gemini API를 통한 스토리라인·스토리 구성·채팅 생성(처리 국가: 미국 등 Google이 시설을 운영하는 국가) / AI 기능 요청 시 API 전송 / Google의 API 약관과 데이터 처리 조건에서 정한 기간까지(악용 감시 목적의 보관 포함)',
             'Apple Inc. (미국, apple.com/legal/privacy): iOS 기기의 푸시 등록 정보와 알림 제목, 본문 등 알림 내용 / iOS 앱 푸시 알림 전달 / 알림 발송 시 Firebase Cloud Messaging을 거쳐 전송 / 전달 처리와 제공자 정책에 따른 기간까지',
           ],
         },
@@ -342,10 +346,10 @@ export const privacyContent: LegalDocument = {
         {
           type: 'list',
           items: [
-            '생성 처리: 스토리 설정·인물 정보·채팅 메시지와 필요한 대화 맥락을 OpenAI 또는 DeepSeek API에 보내 텍스트를 생성하고, 인물 외형 등 이미지 프롬프트를 OpenAI API에 보내 이미지를 생성합니다.',
+            '생성 처리: 스토리 설정·인물 정보·채팅 메시지와 필요한 대화 맥락을 OpenAI, DeepSeek 또는 Google Gemini API에 보내 텍스트를 생성하고, 인물 외형 등 이미지 프롬프트를 OpenAI API에 보내 이미지를 생성합니다. 채팅이 일정 턴 수만큼 진행되면 기존 대화 요약과 아직 요약하지 않은 대화를 Anthropic API에 보내 대화 요약을 갱신하며, 실패하면 DeepSeek API로 대신 처리합니다. 채팅 중 인물 이미지를 고를 때는 대사한 인물의 이름, 제작자가 등록한 이미지 이름과 최근 대화를 TypeSafe API에 보냅니다.',
             '평가 저장: 스토리 설정·채팅 메시지·프롬프트·AI 응답 원문, 기기 식별자 해시, 요청·세션 식별자와 품질 메타데이터를 일본 리전의 Langfuse Cloud에 저장합니다. 이메일과 소셜 계정 식별자는 Langfuse 사용자 식별값으로 보내지 않습니다.',
             '운영자 이용 목적: 결과 점검, 실패·재생성 원인 분석, 평가 데이터 구성, 평가 지표 생성과 서비스 품질 개선. 운영자는 이 원문으로 자체 AI 모델을 훈련하지 않습니다.',
-            '외부 제공자 이용: OpenAI API 입력·출력은 기본적으로 OpenAI 모델 훈련에 사용되지 않습니다. DeepSeek는 제공자 정책에 따라 입력을 모델 최적화·훈련에 사용할 수 있으며, 이용자는 운영자 또는 privacy@deepseek.com을 통해 해당 이용의 거부를 요청할 수 있습니다.',
+            '외부 제공자 이용: OpenAI API 입력·출력은 기본적으로 OpenAI 모델 훈련에 사용되지 않습니다. DeepSeek는 제공자 정책에 따라 입력을 모델 최적화·훈련에 사용할 수 있으며, 이용자는 운영자 또는 privacy@deepseek.com을 통해 해당 이용의 거부를 요청할 수 있습니다. Anthropic은 상업용 약관에 따라 API 입력과 출력을 모델 학습에 사용하지 않습니다. Google Gemini API 입력·출력은 Google의 API 약관과 데이터 처리 조건에 따라 처리됩니다. TypeSafe는 운영자의 사전 동의 없이 API 입력과 출력을 모델 학습에 사용하지 않으며, 운영자는 이에 동의하지 않았습니다. 다만 TypeSafe는 서비스 이용 과정에서 생기는 기술 로그, 해시, 요약 통계 등 운영 정보를 자사 서비스 개선에 사용할 수 있습니다.',
             '보유기간과 접근: Langfuse 원문은 수집일부터 1년 보관하며 지정 담당자만 접근합니다. 외부 AI 제공자의 자체 보유기간은 제7항을 따릅니다.',
           ],
         },
@@ -425,11 +429,12 @@ export const privacyContent: LegalDocument = {
       blocks: [
         {
           type: 'paragraph',
-          text: '이 방침은 2026-12-14부터 시행합니다.',
+          text: '이 방침은 2026-12-15부터 시행합니다.',
         },
         {
           type: 'list',
           items: [
+            'v1.14 (2026-12-15 시행): 운영 중인 AI 기능에 쓰는 Google LLC(Gemini API), Anthropic과 TypeSafe의 처리위탁과 국외 이전 고지, DeepSeek의 대화 요약(대체 경로) 업무 추가, AI 처리 설명에 세 제공자 반영',
             'v1.13 (2026-12-14 시행): Apple 로그인의 처리 항목(제공자 계정 식별자, 이메일과 중계 이메일 주소, 암호화한 갱신 토큰), 수집 방법, 목적과 탈퇴 시 토큰 철회와 파기 추가, Google Play와 App Store 앱 결제의 구매 정보, 수집 방법과 구매 토큰 보유기간 반영, 구매와 회원 연결을 위하여 Apple과 Google에 전달하는 회원 공개 식별자와 그 해시값, Apple과 Google의 처리 지위 고지, Google Cloud Pub/Sub의 결제 알림 전달 위탁과 국외 이전 고지, iOS 앱을 적용 서비스에 추가하고 iOS 단말 저장, 푸시 알림과 광고성 정보 수신 동의 고지, Android와 iOS 앱의 Firebase Crashlytics 오류 수집, Firebase Cloud Messaging과 Apple 푸시 알림 서비스의 위탁과 국외 이전 고지, iOS 앱의 Amplitude 앱 공급업체 식별자(IDFV) 전송 고지, Kakao 로그인의 성별과 연령대(선택 동의) 처리 항목 삭제, Slack 운영 알림의 위탁과 국외 이전 범위를 가입, 결제와 환불, 신고, 검수 보류로 확대, IP 주소 기반 접속 국가 추정 추가, 결제 주문과 스토리 제출본에 요청 정보(플랫폼, 국가 코드, 언어 코드, 앱 또는 웹 버전) 저장 추가',
             'v1.12 (2026-12-04 시행): 개인정보처리자, 개인정보 보호책임자와 광고성 정보 전송자를 사업자 나그네랩(대표 강경현)으로 변경하고 개인정보 이전과 이전받는 자의 주소와 연락처, 거부 방법 안내, 사업자 정보 미등록 문구 삭제, 문의처 이메일을 contact@manyak.app으로 변경하고 Cloudflare의 이메일 전달 위탁과 국외 이전 고지, Kakao 로그인의 이메일(필수 동의)과 성별, 연령대(선택 동의), 가입 후 직접 입력하는 성별과 출생연도(선택)의 처리 항목, 목적과 보유기간 추가',
             'v1.11 (2026-12-02 시행): 유상 이프 구매 정보와 그로블에서 제공받는 구매자 정보, 이메일 문의와 요청 정보의 처리 항목, 목적과 수집 방법 반영, 전자상거래 거래기록의 법정 보존 기간과 이메일 문의의 보유기간 반영, 문의처 이메일(Gmail)의 위탁과 국외 이전 고지, 그로블 결제창으로 전달하는 주문 식별자와 그로블의 처리 지위 고지, 만 14세 미만 정보 삭제의 거래기록 보존 예외 추가, 유상 결제 기능이 없다는 문구 삭제',
