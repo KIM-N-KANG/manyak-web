@@ -33,6 +33,8 @@ type UseChatLoginContinuationParams = {
   isMember: boolean;
   /** 게스트로 확정됐는지 */
   isGuest: boolean;
+  /** 이용이 제한돼 회원이 될 수 없는 계정인지 */
+  isRestricted: boolean;
   /** 상세 조회가 403(게스트 채팅을 계정에서 열 수 없음)인지 */
   isForbidden: boolean;
   /** 채팅 상세를 다시 조회한다. 게스트로 받아 둔 상세를 계정으로 다시 확인하는 데 쓴다 */
@@ -51,7 +53,7 @@ type UseChatLoginContinuationParams = {
  * 가입 동의처럼) 화면을 떠나지 않고 세션만 바꾸기도 하므로, 회원이 되면 상세를 계정으로 다시 확인한다.
  * 시작 설정은 게스트가 본 프롤로그와 같은 것을 고르고, 없으면 서버 기본을 쓴다.
  *
- * @param params 채팅 ID, 회원과 게스트 판정, 403 여부, 상세 재조회와 입력 읽기 함수
+ * @param params 채팅 ID, 회원, 게스트와 이용 제한 판정, 403 여부, 상세 재조회와 입력 읽기 함수
  * @returns 다음 멤버를 담은 객체
  * - `remember`: 로그인 시트를 열 때 이어 열기 정보를 남긴다
  * - `isPending`: 확인하거나 새 채팅을 만드는 중이라 채팅방 대신 로딩을 보여야 하는지
@@ -62,6 +64,7 @@ export function useChatLoginContinuation({
   chatId,
   isMember,
   isGuest,
+  isRestricted,
   isForbidden,
   refetchDetail,
   getDraft,
@@ -142,8 +145,12 @@ export function useChatLoginContinuation({
   }, [isMember, continuation]);
 
   // 403이 회원 동의 조회보다 먼저 와도 차단 화면을 잠깐 보이지 않도록, 게스트가 아니면 기다린다.
+  // 이용이 제한된 계정은 기다려도 회원이 되지 않으므로 차단 화면에 맡긴다.
   const isActive =
-    continuation !== null && !isGuest && (isMember || isForbidden);
+    continuation !== null &&
+    !isGuest &&
+    !isRestricted &&
+    (isMember || isForbidden);
 
   return {
     remember: (next: ChatLoginContinuation) => {

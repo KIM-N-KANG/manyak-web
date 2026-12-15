@@ -1,5 +1,5 @@
 /** @file 채팅 전송, 재생성, 새 채팅 시작의 게스트 로그인 게이팅과 회원 이프 게이팅 스펙
- * (웹 사용자 모델, §3-1-5 예외 처리, QA CHAT-GATE-01~08, CHAT-LIMIT-03).
+ * (웹 사용자 모델, §3-1-5 예외 처리, QA CHAT-GATE-01~09, CHAT-LIMIT-03).
  * 게스트는 요청 없이 로그인 시트를 보고, 로그인 뒤 열 수 없는 게스트 채팅은 새 회원 채팅으로 이어 연다.
  * 회원의 402는 이프 부족 시트로 안내한다.
  */
@@ -7,6 +7,7 @@ import { type Page } from '@playwright/test';
 
 import { APP_PATH } from '@/constants/app-path';
 import { TOAST_MESSAGE } from '@/constants/toast-message';
+import { CONSENT_SHEET_COPY } from '@/features/auth/_shared/constants/consent';
 import { LOGIN_COPY } from '@/features/auth/_shared/constants/login';
 import { CHAT_MENU_COPY } from '@/features/chats/room/constants';
 import { CREDIT_SHORTAGE_COPY } from '@/features/my/_shared/constants/credit-shortage';
@@ -62,6 +63,7 @@ const prepareChatRoom = async (page: Page, turns: unknown[] = []) => {
   });
 };
 
+const CONSENTS = '**/api/v1/users/me/consents';
 const ME_API = '**/api/v1/auth/me';
 const ATTENDANCE_API = '**/api/v1/users/me/credits/attendance';
 
@@ -384,6 +386,43 @@ test.describe('채팅 게스트 로그인 게이트', () => {
     // 게스트로 받은 상세를 믿지 않고 계정으로 다시 조회해 403을 확인한 뒤에 만든다.
     expect(memberDetailCount).toBeGreaterThan(0);
     expect(createChatCount).toBe(1);
+  });
+
+  test('이용이 제한된 계정으로 로그인하면 로딩에 머물지 않고 차단 화면을 보이며 새 채팅을 만들지 않는다 (CHAT-GATE-09)', async ({
+    page,
+  }) => {
+    let createChatCount = 0;
+
+    await prepareChatRoom(page);
+    await page.route(CREATE_CHAT, async (route) => {
+      createChatCount += 1;
+      await route.abort();
+    });
+
+    await page.goto('/chats/c1');
+    await page
+      .getByPlaceholder('이야기를 어떻게 이어갈까요?')
+      .fill('횃불을 들고 들어간다');
+    await page.getByRole('button', { name: '전송' }).click();
+    await expect(chatLoginSheet(page)).toBeVisible();
+
+    // 정지된 계정으로 같은 채팅방에 돌아온다. 동의 조회와 채팅 상세가 모두 403이다.
+    await mockMemberSession(page);
+    await page.route(CONSENTS, async (route) => {
+      await route.fulfill({ status: 403, json: { code: 'USER_SUSPENDED' } });
+    });
+    await page.unroute(CHAT_DETAIL);
+    await page.route(CHAT_DETAIL, async (route) => {
+      await route.fulfill({ status: 403, json: { code: 'FORBIDDEN' } });
+    });
+    await page.goto('/chats/c1');
+
+    await expect(
+      page.getByRole('dialog', { name: CONSENT_SHEET_COPY.forbidden.title }),
+    ).toBeVisible();
+    await expect(page.getByText('지금 계정에서는 볼 수 없어요')).toBeVisible();
+    await expect(page.getByLabel('채팅을 불러오는 중')).toHaveCount(0);
+    expect(createChatCount).toBe(0);
   });
 
   test('회원이 서버 402(이프 부족)를 받으면 현재 화면에서 이프 부족 시트를 띄운다 (CHAT-LIMIT-03)', async ({

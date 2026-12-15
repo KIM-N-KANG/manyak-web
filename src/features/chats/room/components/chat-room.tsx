@@ -102,7 +102,7 @@ export function ChatRoom({ chatId }: ChatRoomProps) {
   const { status: sessionStatus } = useSession();
   const trials = useTrials();
   const policy = useCreditPolicy();
-  const { isMember, isGuest } = useMemberAccess();
+  const { isMember, isGuest, isRestricted } = useMemberAccess();
   const { data: meData } = useMe({ query: { enabled: isMember } });
   const creditBalance =
     meData?.status === 200 ? meData.data.creditBalance : undefined;
@@ -495,6 +495,7 @@ export function ChatRoom({ chatId }: ChatRoomProps) {
     chatId,
     isMember,
     isGuest,
+    isRestricted,
     isForbidden,
     refetchDetail: refetch,
     getDraft: composer.serializeDraft,
