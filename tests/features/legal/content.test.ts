@@ -128,7 +128,9 @@ describe('법적 문서 콘텐츠', () => {
     );
     expect(text).toContain('앱 마켓의 환불 정책을 부정하게 이용한 경우');
     expect(text).toContain('부당하게 환불받은 금액');
-    expect(text).toContain('사용한 이프 수량만큼의 이프를 회원이 보유한 이프에서 회수할 수 있습니다');
+    expect(text).toContain(
+      '사용한 이프 수량만큼의 이프를 회원이 보유한 이프에서 회수할 수 있습니다',
+    );
     expect(text).toContain(
       '앱에서 잘못 낸 대금은 아래 앱 구매분의 청약철회와 환불 절차로 환급합니다',
     );
@@ -422,9 +424,7 @@ describe('법적 문서 콘텐츠', () => {
     const text = collectText(termsContent);
 
     expect(text).toContain('나그네랩(대표 강경현, 이하 "운영자")');
-    expect(text).toContain(
-      '이 약관은 2027-01-07부터 시행합니다.',
-    );
+    expect(text).toContain('이 약관은 2027-01-07부터 시행합니다.');
     expect(text).toContain(
       '2026-12-04 전에 개인 운영자 강동우(팀명 "김앤강")와 맺은 이용계약',
     );
