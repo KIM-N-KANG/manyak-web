@@ -100,6 +100,8 @@ test.describe('홈·제작 스토리 목록', () => {
   test('기존 제작 URL을 새 studio URL로 이동시킨다 (KNK-994)', async ({
     page,
   }) => {
+    // 간편 제작은 회원 전용이라 게스트는 로그인 화면으로 넘어간다. 주소 이동만 보려고 회원으로 연다.
+    await mockMemberSession(page);
     await page.goto(APP_PATH.LEGACY.CREATE);
     await expect(page).toHaveURL(new RegExp(`${APP_PATH.MAIN.STUDIO}$`));
 

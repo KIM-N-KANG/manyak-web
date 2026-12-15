@@ -24,12 +24,7 @@ import {
   readCreationStorage,
   seedPendingCreationRequests,
 } from '../fixtures/storage';
-import {
-  expect,
-  mockGuestSession,
-  mockMemberSession,
-  test,
-} from '../fixtures/test';
+import { expect, mockMemberSession, test } from '../fixtures/test';
 
 // 회원 간편 제작 임시 저장의 서버 보관(KNK-1667): 세션마다 고정한 초안 ID로 키워드 초안과 스토리라인 초안을
 // 서버에 저장하고, 제작 탭의 서버 카드로 다른 기기에서도 이어서 만든다.
@@ -732,47 +727,6 @@ test.describe('간편 제작 임시 저장 기기 안 유지', () => {
     await page.route(TAGS, async (route) => {
       await route.fulfill({ status: 200, json: tags });
     });
-  });
-
-  test('게스트와 기존 기기 안 초안 세션은 서버에 저장하지 않는다 (STORY-DRAFT-26)', async ({
-    page,
-  }) => {
-    await mockGuestSession(page);
-
-    const mock = await mockStoryDrafts(page);
-
-    await page.goto(APP_PATH.STUDIO.STORY.SIMPLE);
-    await page.getByRole('button', { name: '판타지' }).click();
-    await saveButton(page).click();
-    await expect(savedToast(page)).toBeVisible();
-    await expect.poll(() => readLocalStages(page)).toEqual(['KEYWORD_DRAFT']);
-    expect(mock.puts).toEqual([]);
-  });
-
-  test('게스트는 기기 안 카드가 5장이어도 새로 만들 수 있다 (STORY-DRAFT-38)', async ({
-    page,
-  }) => {
-    await mockGuestSession(page);
-    await seedPendingCreationRequests(
-      page,
-      Array.from({ length: 5 }, (_, index) => ({
-        ...legacyDraft,
-        requestId: `16670000-0000-4000-8000-0000000004${index}0`,
-      })),
-    );
-    await page.goto(APP_PATH.MAIN.STUDIO);
-    await expect(
-      page.getByRole('article', {
-        name: CREATION_PROGRESS_CARD_COPY.draftTitle,
-      }),
-    ).toHaveCount(5);
-    await page
-      .getByRole('link', { name: CREATE_STORY_FAB_COPY.accessibleLabel })
-      .click();
-
-    await expect(page).toHaveURL(
-      new RegExp(`${APP_PATH.STUDIO.STORY.SELECT}$`),
-    );
   });
 
   test('회원이 연결 없는 기기 안 초안을 이어서 만들면 기기 안에 저장한다 (STORY-DRAFT-26)', async ({
