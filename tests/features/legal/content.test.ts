@@ -165,16 +165,19 @@ describe('법적 문서 콘텐츠', () => {
 
   it('개인정보 처리방침은 확정된 시행일·버전과 법정 항목을 갖는다', () => {
     expect(privacyContent.title).toBe('개인정보 처리방침');
-    expect(privacyContent.effectiveDate).toBe('2026-12-14');
-    expect(privacyContent.version).toBe('v1.13');
+    expect(privacyContent.effectiveDate).toBe('2026-12-15');
+    expect(privacyContent.version).toBe('v1.14');
     expect(collectText(privacyContent)).toContain(
-      '이 방침은 2026-12-14부터 시행합니다.',
+      '이 방침은 2026-12-15부터 시행합니다.',
+    );
+    expect(collectText(privacyContent)).toContain(
+      'v1.14 (2026-12-15 시행): 운영 중인 AI 기능에 쓰는 Google LLC(Gemini API), Anthropic과 TypeSafe의 처리위탁과 국외 이전 고지',
     );
     expect(collectText(privacyContent)).toContain('v1.13 (2026-12-14 시행)');
     expect(collectText(privacyContent)).toContain(
       'Slack 운영 알림의 위탁과 국외 이전 범위를 가입, 결제와 환불, 신고, 검수 보류로 확대, IP 주소 기반 접속 국가 추정 추가, 결제 주문과 스토리 제출본에 요청 정보(플랫폼, 국가 코드, 언어 코드, 앱 또는 웹 버전) 저장 추가',
     );
-    expect(collectText(privacyContent)).not.toContain('v1.14');
+    expect(collectText(privacyContent)).not.toContain('확인 필요');
     expect(collectText(privacyContent)).not.toContain('시행일 미정');
     expect(collectText(privacyContent)).not.toContain('2027-01-07');
 
@@ -329,8 +332,12 @@ describe('법적 문서 콘텐츠', () => {
       'Amplitude, Inc.',
       'Functional Software, Inc. (Sentry)',
       'Slack Technologies, LLC',
-      'Google LLC (Google Forms·Sheets, Gmail, Google Cloud Pub/Sub, Firebase)',
+      'Google LLC (Google Forms·Sheets, Gmail, Google Cloud Pub/Sub, Firebase, Gemini API)',
       'Apple Inc.: iOS 앱 푸시 알림 전달',
+      'Anthropic, PBC: 채팅 대화 요약 생성',
+      'TypeSafe AI, Inc.: 채팅 중 인물 이미지 선택',
+      'Anthropic, PBC (미국, privacy@anthropic.com)',
+      'TypeSafe AI, Inc. (미국, privacy@typesafe.ai)',
     ]) {
       expect(text).toContain(processor);
     }
@@ -340,6 +347,11 @@ describe('법적 문서 콘텐츠', () => {
     expect(text).toContain('기능 요청 시 API 전송');
     expect(text).toContain('기본 API 악용 방지 로그 최대 30일');
     expect(text).toContain('privacy@deepseek.com');
+    expect(text).toContain('스토리라인·채팅·선택지 생성, 대화 요약(대체 경로)');
+    expect(text).toContain('OpenAI, DeepSeek 또는 Google Gemini API');
+    expect(text).toContain('이미지 파일과 주소는 보내지 않음');
+    expect(text).toContain('회원 ID·이메일·기기 ID는 보내지 않음');
+    expect(text).toContain('미국 등 Google이 시설을 운영하는 국가');
   });
 
   it('개인정보 처리방침은 일본 오사카 리전의 서버와 R2 저장을 국외 이전으로 고지한다', () => {
