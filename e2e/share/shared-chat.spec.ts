@@ -1,4 +1,5 @@
 import { APP_PATH } from '@/constants/app-path';
+import { buildLoginUrl } from '@/features/auth/_shared/utils/login-callback-url';
 import { CHAT_AI_NOTICE } from '@/features/chats/_shared/constants/ai-notice';
 
 import { expect, mockChatShareView, test } from '../fixtures/test';
@@ -151,17 +152,20 @@ test.describe('공유된 채팅 열람', () => {
     );
   });
 
-  test('게스트가 CTA를 누르면 동의 없이 제작에 진입한다', async ({ page }) => {
+  test('게스트가 CTA를 누르면 로그인 화면으로 갔다가 간편 제작으로 돌아오게 한다', async ({
+    page,
+  }) => {
     await mockChatShareView(page, SHARE_BODY);
     await page.goto('/share/share-1');
 
     await page.getByRole('button', { name: CTA_NAME }).click();
 
     await expect(page).toHaveURL(
-      new RegExp(`${APP_PATH.STUDIO.STORY.SIMPLE}$`),
+      (url) =>
+        `${url.pathname}${url.search}` ===
+        buildLoginUrl(APP_PATH.STUDIO.STORY.SIMPLE),
     );
-    await expect(page.getByText('키워드를 선택해주세요')).toBeVisible();
-    await expect(page.getByRole('dialog')).toHaveCount(0);
+    await expect(page.getByText('키워드를 선택해주세요')).toHaveCount(0);
   });
 
   test('로고가 홈으로 연결된다', async ({ page }) => {

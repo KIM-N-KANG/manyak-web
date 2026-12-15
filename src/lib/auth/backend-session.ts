@@ -13,6 +13,7 @@ import {
   type UserConsentRequest,
 } from '@/api/generated/models';
 import { API_ERROR_CODE } from '@/constants/api-error-code';
+import { readForwardedClientHeadersOnServer } from '@/lib/forwarded-client-headers-server';
 import { readAmplitudeDeviceIdOnServer } from '@/observability/analytics/identity-server';
 
 import {
@@ -241,7 +242,12 @@ export async function authenticateSocialLogin(
   // 쓰이며(스펙 §4-3-7), 빠뜨리면 백엔드가 한도 소진 폴백으로 시드해 신규 가입자의
   // 무료 체험이 0이 된다(1회성 시드라 비가역).
   const deviceId = await readAmplitudeDeviceIdOnServer();
-  const response = await startSocialAuthOnServer(provider, idToken, deviceId);
+  const response = await startSocialAuthOnServer(
+    provider,
+    idToken,
+    deviceId,
+    await readForwardedClientHeadersOnServer(),
+  );
 
   if (response.status === SocialAuthResponseStatus.COMPLETED) {
     if (!response.token) {
@@ -322,6 +328,7 @@ export async function completeSignupConsent(
       pending.consentToken,
       consents,
       await readAmplitudeDeviceIdOnServer(),
+      await readForwardedClientHeadersOnServer(),
     );
   } catch (error) {
     const code = classifyCompleteError(error);

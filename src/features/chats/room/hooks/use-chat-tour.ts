@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
 
-import { useGuestConsentOpen } from '@/features/auth/_shared/components/guest-consent-provider';
 import { track } from '@/observability/analytics';
 
 import type { ChatTourStepId } from '../components/tour/tour-steps';
@@ -19,6 +18,8 @@ type UseChatTourParams = {
   isReady: boolean;
   turnCount: number;
   isStreaming: boolean;
+  /** 로그인 시트가 열려 있는지. 게스트의 전송 시도가 시트에 붙잡힌 동안에는 투어를 겹쳐 열지 않는다. */
+  isLoginOpen: boolean;
 };
 
 /**
@@ -33,10 +34,10 @@ export function useChatTour({
   isReady,
   turnCount,
   isStreaming,
+  isLoginOpen,
 }: UseChatTourParams) {
   const [isOpen, setIsOpen] = useState(false);
   const [hasAutoOpened, setHasAutoOpened] = useState(false);
-  const isConsentOpen = useGuestConsentOpen();
 
   useEffect(() => {
     if (hasAutoOpened || isOpen) {
@@ -49,7 +50,7 @@ export function useChatTour({
         turnCount,
         isStreaming,
         seen: isChatTourSeen(),
-        isConsentOpen,
+        isLoginOpen,
       })
     ) {
       return;
@@ -70,7 +71,7 @@ export function useChatTour({
     isReady,
     turnCount,
     isStreaming,
-    isConsentOpen,
+    isLoginOpen,
   ]);
 
   const handleStepView = (stepNumber: number, stepId: ChatTourStepId) => {

@@ -1,13 +1,12 @@
 'use client';
 
-import { useState } from 'react';
-
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 
 import { BackHeader } from '@/components/layout/back-header';
 import { APP_PATH } from '@/constants/app-path';
 import { LoginRequiredSheet } from '@/features/auth/_shared/components/login-required-sheet';
-import { useMemberAccess } from '@/features/auth/_shared/hooks/use-member-access';
+import { useLoginGate } from '@/features/auth/_shared/hooks/use-login-gate';
 import { cn } from '@/lib/utils';
 import { track } from '@/observability/analytics';
 
@@ -41,12 +40,12 @@ const OPTION_HEIGHT =
   'min-h-[calc((667px-3.5rem-2rem)/2)] max-h-[calc((924px-3.5rem-4rem)/2)]';
 
 /**
- * 간편 제작과 일반 제작 중 하나를 고르는 화면. 고른 제작 화면은 이 화면을 대체해 열고, 게스트가 일반 제작을
- * 고르면 이동하지 않고 로그인 안내 시트를 연다.
+ * 간편 제작과 일반 제작 중 하나를 고르는 화면. 고른 제작 화면은 이 화면을 대체해 열고, 게스트가 어느 쪽을
+ * 고르든 이동하지 않고 로그인 안내 시트를 연다. 세션을 확인하기 전에 고르면 확인이 끝난 뒤 시트를 열거나 이동한다.
  */
 export function StoryModeSelectScreen() {
-  const { isGuest } = useMemberAccess();
-  const [isLoginOpen, setIsLoginOpen] = useState(false);
+  const router = useRouter();
+  const { canEnter, isLoginOpen, setIsLoginOpen } = useLoginGate();
 
   return (
     <div className="flex h-full min-h-0 flex-col">
@@ -65,10 +64,9 @@ export function StoryModeSelectScreen() {
               onClick={(event) => {
                 track('client_storyCreate_methodOption_selected', { method });
 
-                // 일반 제작은 회원 전용이라 게스트는 이동하지 않고 로그인을 먼저 받는다.
-                if (method === 'general' && isGuest) {
+                // 제작은 회원 전용이라 게스트는 이동하지 않고 로그인을 먼저 받는다.
+                if (!canEnter(() => router.replace(href))) {
                   event.preventDefault();
-                  setIsLoginOpen(true);
                 }
               }}
               className={cn(

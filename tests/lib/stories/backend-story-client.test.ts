@@ -5,6 +5,7 @@ import {
   fetchOriginalStoryOnServer,
   fetchPublicStoriesOnServer,
 } from '@/lib/stories/backend-story-client';
+import { PLATFORM_HEADER } from '@/lib/web-client-headers';
 
 describe('fetchOriginalStoriesOnServer', () => {
   beforeEach(() => {
@@ -104,6 +105,9 @@ describe('fetchPublicStoriesOnServer', () => {
     expect(fetchMock.mock.calls[0][0]).toBe(
       'https://backend.example.com/api/v1/stories?filter=all&sort=popular',
     );
+    expect(
+      new Headers(fetchMock.mock.calls[0][1].headers).get(PLATFORM_HEADER),
+    ).toBe('web');
   });
 });
 
@@ -191,7 +195,12 @@ describe('fetchOriginalStoryOnServer', () => {
       'https://backend.example.com/api/v1/stories/orig',
     );
     expect(fetchMock.mock.calls[1][1]).toMatchObject({ cache: 'no-store' });
-    expect(fetchMock.mock.calls[1][1]).not.toHaveProperty('headers');
+
+    const detailHeaders = new Headers(fetchMock.mock.calls[1][1].headers);
+
+    // 인증 헤더 없이 웹 클라이언트 식별 헤더만 싣는다.
+    expect(detailHeaders.has('authorization')).toBe(false);
+    expect(detailHeaders.get(PLATFORM_HEADER)).toBe('web');
   });
 
   it.each([[], null])(

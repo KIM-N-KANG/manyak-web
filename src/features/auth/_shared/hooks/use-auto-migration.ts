@@ -22,6 +22,7 @@ import {
   parseCreatedChatIds,
   writeCreatedChatIds,
 } from '@/features/chats/_shared/utils/chat-id-storage';
+import { readChatLoginContinuationIds } from '@/features/chats/_shared/utils/chat-login-continuation-storage';
 import {
   clearGuestChatIds,
   readGuestChatIds,
@@ -70,13 +71,16 @@ export function useAutoMigration(): void {
     const storyIds = parseCreatedStoryIds(
       window.localStorage.getItem(CREATED_STORY_IDS_STORAGE_KEY),
     );
+    // 로그인 시트를 열었던 턴 없는 게스트 채팅은 채팅방이 새 회원 채팅으로 바꿔 열므로 옮기지 않는다.
+    // 옮기면 같은 내용의 빈 채팅이 서재에 하나 더 생기고, 이관과 새 채팅 생성이 경쟁한다.
+    const continuingChatIds = new Set(readChatLoginContinuationIds());
     // 목록에 없는 이 탭의 게스트 채팅(상세에서 시작한 채팅)도 함께 옮긴다.
     const chatIds = [
       ...parseCreatedChatIds(
         window.localStorage.getItem(CREATED_CHAT_IDS_STORAGE_KEY),
       ),
       ...readGuestChatIds(),
-    ];
+    ].filter((chatId) => !continuingChatIds.has(chatId));
 
     if (storyIds.length === 0 && chatIds.length === 0) {
       return;
