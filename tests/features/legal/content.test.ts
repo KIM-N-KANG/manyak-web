@@ -184,21 +184,21 @@ describe('법적 문서 콘텐츠', () => {
     expect(text).not.toContain('손해를 배상할 책임이 없습니다');
   });
 
-  it('개인정보 처리방침은 시행일 확정 전 AI 제공자 추가 개정 초안의 버전과 법정 항목을 갖는다', () => {
+  it('개인정보 처리방침은 확정된 시행일·버전과 법정 항목을 갖는다', () => {
     expect(privacyContent.title).toBe('개인정보 처리방침');
-    expect(privacyContent.effectiveDate).toBe('[시행일=게시일]');
-    expect(privacyContent.version).toBe('[버전 확인 필요]');
+    expect(privacyContent.effectiveDate).toBe('2026-12-15');
+    expect(privacyContent.version).toBe('v1.14');
     expect(collectText(privacyContent)).toContain(
-      '이 방침은 [시행일=게시일]부터 시행합니다.',
+      '이 방침은 2026-12-15부터 시행합니다.',
     );
     expect(collectText(privacyContent)).toContain(
-      '[버전 확인 필요] ([시행일=게시일] 시행): 운영 중인 AI 기능에 쓰는 Google LLC(Gemini API), Anthropic과 TypeSafe의 처리위탁과 국외 이전 고지',
+      'v1.14 (2026-12-15 시행): 운영 중인 AI 기능에 쓰는 Google LLC(Gemini API), Anthropic과 TypeSafe의 처리위탁과 국외 이전 고지',
     );
     expect(collectText(privacyContent)).toContain('v1.13 (2026-12-14 시행)');
     expect(collectText(privacyContent)).toContain(
       'Slack 운영 알림의 위탁과 국외 이전 범위를 가입, 결제와 환불, 신고, 검수 보류로 확대, IP 주소 기반 접속 국가 추정 추가, 결제 주문과 스토리 제출본에 요청 정보(플랫폼, 국가 코드, 언어 코드, 앱 또는 웹 버전) 저장 추가',
     );
-    expect(collectText(privacyContent)).not.toContain('v1.14');
+    expect(collectText(privacyContent)).not.toContain('확인 필요');
     expect(collectText(privacyContent)).not.toContain('시행일 미정');
     expect(collectText(privacyContent)).not.toContain('2027-01-07');
 
