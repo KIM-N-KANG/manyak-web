@@ -165,13 +165,13 @@ describe('법적 문서 콘텐츠', () => {
 
   it('개인정보 처리방침은 확정된 시행일·버전과 법정 항목을 갖는다', () => {
     expect(privacyContent.title).toBe('개인정보 처리방침');
-    expect(privacyContent.effectiveDate).toBe('2026-12-15');
+    expect(privacyContent.effectiveDate).toBe('2026-12-16');
     expect(privacyContent.version).toBe('v1.14');
     expect(collectText(privacyContent)).toContain(
-      '이 방침은 2026-12-15부터 시행합니다.',
+      '이 방침은 2026-12-16부터 시행합니다.',
     );
     expect(collectText(privacyContent)).toContain(
-      'v1.14 (2026-12-15 시행): 운영 중인 AI 기능에 쓰는 Google LLC(Gemini API), Anthropic과 TypeSafe의 처리위탁과 국외 이전 고지',
+      'v1.14 (2026-12-16 시행): 운영 중인 AI 기능에 쓰는 Google LLC(Gemini API), Anthropic과 TypeSafe의 처리위탁과 국외 이전 고지',
     );
     expect(collectText(privacyContent)).toContain('v1.13 (2026-12-14 시행)');
     expect(collectText(privacyContent)).toContain(
