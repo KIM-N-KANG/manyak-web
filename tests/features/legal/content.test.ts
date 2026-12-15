@@ -355,8 +355,10 @@ describe('법적 문서 콘텐츠', () => {
       'Slack Technologies, LLC',
       'Google LLC (Google Forms·Sheets, Gmail, Google Cloud Pub/Sub, Firebase, Gemini API)',
       'Apple Inc.: iOS 앱 푸시 알림 전달',
-      'Anthropic',
-      'TypeSafe',
+      'Anthropic, PBC: 채팅 대화 요약 생성',
+      'TypeSafe AI, Inc.: 채팅 중 인물 이미지 선택',
+      'Anthropic, PBC (미국, privacy@anthropic.com)',
+      'TypeSafe AI, Inc. (미국, privacy@typesafe.ai)',
     ]) {
       expect(text).toContain(processor);
     }
