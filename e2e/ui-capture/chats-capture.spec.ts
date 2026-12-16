@@ -11,10 +11,7 @@ import {
 } from '../fixtures/capture';
 import { oneLine } from '../fixtures/copy';
 import {
-  EXHAUSTED_TRIALS,
   expect,
-  mockGuestConsents,
-  mockTrials,
   seedChatIds,
   skipChatChoicesHint,
   skipChatTour,
@@ -261,9 +258,7 @@ test.describe('채팅 오버레이 캡처', () => {
     await expect(page).toHaveScreenshot('confirm-alert-dialog.png');
   });
 
-  test('게스트 체험 한도 초과 시 로그인 필요 바텀 시트', async ({ page }) => {
-    await mockGuestConsents(page, false);
-    await mockTrials(page, EXHAUSTED_TRIALS);
+  test('게스트 전송 시 로그인 필요 바텀 시트', async ({ page }) => {
     await page.goto('/chats/c1');
     await page.getByRole('button', { name: '추천 입력 랜덤 전송' }).click();
 

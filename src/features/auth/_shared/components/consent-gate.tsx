@@ -368,8 +368,9 @@ function useConsentGate() {
  * 내려주는 값은 판정 단계에서만 나온다.
  * - `isMember`: 단계가 `satisfied`(인증되고 필수 동의까지 마침)일 때만 true다.
  * - `isGuest`: 단계가 `guest`(비로그인 확정)일 때만 true다.
+ * - `isRestricted`: 단계가 `forbidden`(동의 조회 403)일 때만 true다.
  *
- * 그 밖의 단계(`checking`, `required`, `blocked`, `load-error`, `forbidden`, 가입 단계)에서는
+ * `isMember`와 `isGuest`는 그 밖의 단계(`checking`, `required`, `blocked`, `load-error`, `forbidden`, 가입 단계)에서
  * 둘 다 false라 회원 기능도 열지 않고 로그인 시트도 띄우지 않는다. 세션 판정과 동의 조회가
  * 끝나기 전에도 둘 다 false다.
  *
@@ -387,7 +388,11 @@ export function ConsentGate({ children }: { children: ReactNode }) {
 
   return (
     <MemberAccessContext.Provider
-      value={{ isMember: phase === 'satisfied', isGuest: phase === 'guest' }}>
+      value={{
+        isMember: phase === 'satisfied',
+        isGuest: phase === 'guest',
+        isRestricted: phase === 'forbidden',
+      }}>
       {children}
       <ConsentSheet
         key={sheetKey}

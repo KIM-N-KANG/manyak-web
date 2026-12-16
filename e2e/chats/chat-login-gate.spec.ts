@@ -1,12 +1,14 @@
-/** @file 채팅 전송, 재생성, 새 채팅 시작의 게스트 동의 게이팅과 회원 이프 게이팅 스펙
- * (웹 사용자 모델, §3-1-5 예외 처리, QA CHAT-GATE-01~03, CHAT-LIMIT-03).
- * 게스트는 요청 없이 게스트 동의 시트를 보고, 회원의 402는 이프 부족 시트로 안내한다.
+/** @file 채팅 전송, 재생성, 새 채팅 시작의 게스트 로그인 게이팅과 회원 이프 게이팅 스펙
+ * (웹 사용자 모델, §3-1-5 예외 처리, QA CHAT-GATE-01~09, CHAT-LIMIT-03).
+ * 게스트는 요청 없이 로그인 시트를 보고, 로그인 뒤 열 수 없는 게스트 채팅은 새 회원 채팅으로 이어 연다.
+ * 회원의 402는 이프 부족 시트로 안내한다.
  */
 import { type Page } from '@playwright/test';
 
 import { APP_PATH } from '@/constants/app-path';
 import { TOAST_MESSAGE } from '@/constants/toast-message';
-import { GUEST_CONSENT_COPY } from '@/features/auth/_shared/constants/guest-consent';
+import { CONSENT_SHEET_COPY } from '@/features/auth/_shared/constants/consent';
+import { LOGIN_COPY } from '@/features/auth/_shared/constants/login';
 import { CHAT_MENU_COPY } from '@/features/chats/room/constants';
 import { CREDIT_SHORTAGE_COPY } from '@/features/my/_shared/constants/credit-shortage';
 
@@ -31,6 +33,8 @@ const CHAT_STREAM = '**/api/v1/chats/c1/turns/stream';
 const CHAT_REGENERATE = '**/api/v1/chats/c1/turns/regenerate/stream';
 const CREATE_CHAT = '**/api/v1/chats';
 const MIGRATE = '**/api/v1/auth/migrate';
+const STORY_DETAIL = '**/api/v1/stories/s1';
+const MEMBER_CHAT_DETAIL = '**/api/v1/chats/c-member';
 
 const lastTurn = {
   id: 7,
@@ -59,6 +63,7 @@ const prepareChatRoom = async (page: Page, turns: unknown[] = []) => {
   });
 };
 
+const CONSENTS = '**/api/v1/users/me/consents';
 const ME_API = '**/api/v1/auth/me';
 const ATTENDANCE_API = '**/api/v1/users/me/credits/attendance';
 
@@ -104,10 +109,10 @@ const openCreditShortageByPrecheck = async (
 const chatLoginSheet = (page: Page) =>
   page
     .getByRole('dialog')
-    .getByRole('heading', { name: oneLine(GUEST_CONSENT_COPY.title) });
+    .getByRole('heading', { name: oneLine(LOGIN_COPY.title) });
 
-test.describe('채팅 게스트 동의 게이트', () => {
-  test('게스트가 전송하면 요청 없이 게스트 동의 시트를 띄우고 입력은 유지한다 (CHAT-GATE-01)', async ({
+test.describe('채팅 게스트 로그인 게이트', () => {
+  test('게스트가 전송하면 요청 없이 로그인 시트를 띄우고, 입력은 유지한 채 로그인 초안으로 남긴다 (CHAT-GATE-01)', async ({
     page,
   }) => {
     let streamRequestCount = 0;
@@ -128,30 +133,20 @@ test.describe('채팅 게스트 동의 게이트', () => {
     const dialog = page.getByRole('dialog');
 
     await expect(chatLoginSheet(page)).toBeVisible();
-    await expect(
-      dialog
-        .locator('section')
-        .getByText(oneLine(GUEST_CONSENT_COPY.consentDescription)),
-    ).toBeVisible();
-    await expect(
-      dialog.getByRole('button', { name: GUEST_CONSENT_COPY.agree }),
-    ).toBeVisible();
-    await expect(dialog.getByRole('checkbox')).toHaveCount(0);
     expect(streamRequestCount).toBe(0);
-
-    await page.keyboard.press('Escape');
-    await expect(dialog).toHaveCount(0);
-    await expect(input).toHaveValue('계속한다');
-
-    // 동의를 취소한 입력을 브라우저 저장소에 추가하지 않는다.
+    // 로그인을 다녀오면 같은 채팅방에서 되살릴 입력을 탭 저장소에 남긴다.
     expect(
       await page.evaluate(() =>
         sessionStorage.getItem('manyak:chat-login-draft:c1'),
       ),
-    ).toBeNull();
+    ).toBe('계속한다');
+
+    await page.keyboard.press('Escape');
+    await expect(dialog).toHaveCount(0);
+    await expect(input).toHaveValue('계속한다');
   });
 
-  test('게스트가 추천 입력을 눌러도 요청 없이 게스트 동의 시트를 띄운다 (CHAT-GATE-01)', async ({
+  test('게스트가 추천 입력을 눌러도 요청 없이 로그인 시트를 띄운다 (CHAT-GATE-01)', async ({
     page,
   }) => {
     let streamRequestCount = 0;
@@ -176,7 +171,7 @@ test.describe('채팅 게스트 동의 게이트', () => {
     expect(streamRequestCount).toBe(0);
   });
 
-  test('게스트가 다시 생성하면 요청 없이 게스트 동의 시트를 띄우고 본문을 유지한다 (CHAT-GATE-02)', async ({
+  test('게스트가 다시 생성하면 요청 없이 로그인 시트를 띄우고 본문을 유지한다 (CHAT-GATE-02)', async ({
     page,
   }) => {
     let regenerateRequestCount = 0;
@@ -251,6 +246,183 @@ test.describe('채팅 게스트 동의 게이트', () => {
         ),
       )
       .toBeNull();
+  });
+
+  test('게스트가 로그인한 계정이 턴 없는 게스트 채팅을 열 수 없으면, 같은 시작 설정의 새 채팅을 열고 입력을 옮긴다 (CHAT-GATE-07)', async ({
+    page,
+  }) => {
+    const migrateBodies: unknown[] = [];
+    let createChatBody: unknown;
+
+    await prepareChatRoom(page);
+    await page.route(STORY_DETAIL, async (route) => {
+      await route.fulfill({
+        json: {
+          id: 's1',
+          title: '용의 계곡',
+          startSettings: [
+            { id: 'ss-other', name: '다른 장면', prologue: '다른 장면이다.' },
+            {
+              id: 'ss-valley',
+              name: '계곡 앞',
+              prologue: chatDetail().prologue,
+            },
+          ],
+        },
+      });
+    });
+    await page.route(CREATE_CHAT, async (route) => {
+      createChatBody = route.request().postDataJSON();
+      await route.fulfill({
+        status: 201,
+        json: { id: 'c-member', storyId: 's1' },
+      });
+    });
+    await page.route(MEMBER_CHAT_DETAIL, async (route) => {
+      await route.fulfill({ json: { ...chatDetail(), id: 'c-member' } });
+    });
+    await page.route(MIGRATE, async (route) => {
+      migrateBodies.push(route.request().postDataJSON());
+      await route.fulfill({
+        json: { stories: [], chats: [], migrationClosed: true },
+      });
+    });
+
+    await page.goto('/chats/c1');
+    // 이 채팅과 다른 게스트 채팅 c2가 게스트 서재에 있다.
+    await page.evaluate(() =>
+      window.localStorage.setItem(
+        'manyak:created-chat-ids',
+        JSON.stringify(['c1', 'c2']),
+      ),
+    );
+
+    const input = page.getByPlaceholder('이야기를 어떻게 이어갈까요?');
+
+    await input.fill('횃불을 들고 들어간다');
+    await page.getByRole('button', { name: '전송' }).click();
+    await expect(chatLoginSheet(page)).toBeVisible();
+
+    // OAuth를 다녀온 것처럼 회원으로 같은 채팅방에 돌아온다. 이관을 마친 계정이라 이 게스트 채팅은 403이다.
+    await mockMemberSession(page);
+    await page.unroute(CHAT_DETAIL);
+    await page.route(CHAT_DETAIL, async (route) => {
+      await route.fulfill({ status: 403, json: { code: 'FORBIDDEN' } });
+    });
+    await page.goto('/chats/c1');
+
+    await expect(page).toHaveURL(/\/chats\/c-member$/);
+    await expect(input).toHaveValue('횃불을 들고 들어간다');
+    await expect(page.getByText('지금 계정에서는 볼 수 없어요')).toHaveCount(0);
+    // 게스트가 본 프롤로그와 같은 시작 설정으로 만든다.
+    expect(createChatBody).toEqual({
+      storyId: 's1',
+      startSettingId: 'ss-valley',
+    });
+    // 바꿔 연 게스트 채팅은 이관에 싣지 않고 게스트 서재에서도 지운다. 다른 게스트 채팅은 그대로 이관에 싣는다.
+    expect(migrateBodies).toEqual([{ storyIds: [], chatIds: ['c2'] }]);
+    expect(
+      await page.evaluate(() =>
+        window.localStorage.getItem('manyak:created-chat-ids'),
+      ),
+    ).toBe('["c2"]');
+  });
+
+  test('화면을 떠나지 않고 회원이 돼도 계정으로 상세를 다시 확인해 새 채팅으로 이어 연다 (CHAT-GATE-08)', async ({
+    page,
+  }) => {
+    let createChatCount = 0;
+
+    await prepareChatRoom(page);
+    await page.route(STORY_DETAIL, async (route) => {
+      await route.fulfill({
+        json: {
+          id: 's1',
+          startSettings: [{ id: 'ss-valley', prologue: chatDetail().prologue }],
+        },
+      });
+    });
+    await page.route(CREATE_CHAT, async (route) => {
+      createChatCount += 1;
+      await route.fulfill({
+        status: 201,
+        json: { id: 'c-member', storyId: 's1' },
+      });
+    });
+    await page.route(MEMBER_CHAT_DETAIL, async (route) => {
+      await route.fulfill({ json: { ...chatDetail(), id: 'c-member' } });
+    });
+
+    await page.goto('/chats/c1');
+
+    const input = page.getByPlaceholder('이야기를 어떻게 이어갈까요?');
+
+    await input.fill('횃불을 들고 들어간다');
+    await page.getByRole('button', { name: '전송' }).click();
+    await expect(chatLoginSheet(page)).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(chatLoginSheet(page)).toHaveCount(0);
+
+    // 가입 동의처럼 새로고침 없이 세션만 회원으로 바뀐다. 게스트로 받은 상세는 캐시에 남아 있다.
+    await mockMemberSession(page);
+    await page.unroute(CHAT_DETAIL);
+
+    let memberDetailCount = 0;
+
+    await page.route(CHAT_DETAIL, async (route) => {
+      memberDetailCount += 1;
+      await route.fulfill({ status: 403, json: { code: 'FORBIDDEN' } });
+    });
+    // 가입 동의의 signIn(redirect: false)처럼 Auth.js가 같은 탭에서 세션을 다시 받게 한다.
+    await page.evaluate(() =>
+      new BroadcastChannel('next-auth').postMessage({
+        event: 'session',
+        data: { trigger: 'getSession' },
+      }),
+    );
+
+    await expect(page).toHaveURL(/\/chats\/c-member$/);
+    await expect(input).toHaveValue('횃불을 들고 들어간다');
+    // 게스트로 받은 상세를 믿지 않고 계정으로 다시 조회해 403을 확인한 뒤에 만든다.
+    expect(memberDetailCount).toBeGreaterThan(0);
+    expect(createChatCount).toBe(1);
+  });
+
+  test('이용이 제한된 계정으로 로그인하면 로딩에 머물지 않고 차단 화면을 보이며 새 채팅을 만들지 않는다 (CHAT-GATE-09)', async ({
+    page,
+  }) => {
+    let createChatCount = 0;
+
+    await prepareChatRoom(page);
+    await page.route(CREATE_CHAT, async (route) => {
+      createChatCount += 1;
+      await route.abort();
+    });
+
+    await page.goto('/chats/c1');
+    await page
+      .getByPlaceholder('이야기를 어떻게 이어갈까요?')
+      .fill('횃불을 들고 들어간다');
+    await page.getByRole('button', { name: '전송' }).click();
+    await expect(chatLoginSheet(page)).toBeVisible();
+
+    // 정지된 계정으로 같은 채팅방에 돌아온다. 동의 조회와 채팅 상세가 모두 403이다.
+    await mockMemberSession(page);
+    await page.route(CONSENTS, async (route) => {
+      await route.fulfill({ status: 403, json: { code: 'USER_SUSPENDED' } });
+    });
+    await page.unroute(CHAT_DETAIL);
+    await page.route(CHAT_DETAIL, async (route) => {
+      await route.fulfill({ status: 403, json: { code: 'FORBIDDEN' } });
+    });
+    await page.goto('/chats/c1');
+
+    await expect(
+      page.getByRole('dialog', { name: CONSENT_SHEET_COPY.forbidden.title }),
+    ).toBeVisible();
+    await expect(page.getByText('지금 계정에서는 볼 수 없어요')).toBeVisible();
+    await expect(page.getByLabel('채팅을 불러오는 중')).toHaveCount(0);
+    expect(createChatCount).toBe(0);
   });
 
   test('회원이 서버 402(이프 부족)를 받으면 현재 화면에서 이프 부족 시트를 띄운다 (CHAT-LIMIT-03)', async ({
