@@ -97,7 +97,7 @@ describe('법적 문서 콘텐츠', () => {
     expect(text).not.toContain('무료·시험적 서비스의 특성상');
   });
 
-  it('약관은 앱 결제 경로, 앱 가격, 앱 구매분의 청약철회와 부정 환불을 고지한다', () => {
+  it('약관은 앱 결제 경로, 앱 가격, 앱 구매분의 청약철회를 고지하고 부정 환불 조항은 v1.7로 미룬다', () => {
     const text = collectText(termsContent);
 
     expect(text).toContain(
@@ -128,9 +128,6 @@ describe('법적 문서 콘텐츠', () => {
     );
     expect(text).toContain('앱 마켓의 환불 정책을 부정하게 이용한 경우');
     expect(text).toContain('부당하게 환불받은 금액');
-    expect(text).toContain(
-      '사용한 이프 수량만큼의 이프를 회원이 보유한 이프에서 회수할 수 있습니다',
-    );
     expect(text).toContain(
       '앱에서 잘못 낸 대금은 아래 앱 구매분의 청약철회와 환불 절차로 환급합니다',
     );
@@ -167,16 +164,19 @@ describe('법적 문서 콘텐츠', () => {
 
   it('개인정보 처리방침은 확정된 시행일·버전과 법정 항목을 갖는다', () => {
     expect(privacyContent.title).toBe('개인정보 처리방침');
-    expect(privacyContent.effectiveDate).toBe('2026-12-14');
-    expect(privacyContent.version).toBe('v1.13');
+    expect(privacyContent.effectiveDate).toBe('2026-12-16');
+    expect(privacyContent.version).toBe('v1.14');
     expect(collectText(privacyContent)).toContain(
-      '이 방침은 2026-12-14부터 시행합니다.',
+      '이 방침은 2026-12-16부터 시행합니다.',
+    );
+    expect(collectText(privacyContent)).toContain(
+      'v1.14 (2026-12-16 시행): 운영 중인 AI 기능에 쓰는 Google LLC(Gemini API), Anthropic과 TypeSafe의 처리위탁과 국외 이전 고지',
     );
     expect(collectText(privacyContent)).toContain('v1.13 (2026-12-14 시행)');
     expect(collectText(privacyContent)).toContain(
       'Slack 운영 알림의 위탁과 국외 이전 범위를 가입, 결제와 환불, 신고, 검수 보류로 확대, IP 주소 기반 접속 국가 추정 추가, 결제 주문과 스토리 제출본에 요청 정보(플랫폼, 국가 코드, 언어 코드, 앱 또는 웹 버전) 저장 추가',
     );
-    expect(collectText(privacyContent)).not.toContain('v1.14');
+    expect(collectText(privacyContent)).not.toContain('확인 필요');
     expect(collectText(privacyContent)).not.toContain('시행일 미정');
     expect(collectText(privacyContent)).not.toContain('2027-01-07');
 
@@ -331,8 +331,12 @@ describe('법적 문서 콘텐츠', () => {
       'Amplitude, Inc.',
       'Functional Software, Inc. (Sentry)',
       'Slack Technologies, LLC',
-      'Google LLC (Google Forms·Sheets, Gmail, Google Cloud Pub/Sub, Firebase)',
+      'Google LLC (Google Forms·Sheets, Gmail, Google Cloud Pub/Sub, Firebase, Gemini API)',
       'Apple Inc.: iOS 앱 푸시 알림 전달',
+      'Anthropic, PBC: 채팅 대화 요약 생성',
+      'TypeSafe AI, Inc.: 채팅 중 인물 이미지 선택',
+      'Anthropic, PBC (미국, privacy@anthropic.com)',
+      'TypeSafe AI, Inc. (미국, privacy@typesafe.ai)',
     ]) {
       expect(text).toContain(processor);
     }
@@ -342,6 +346,11 @@ describe('법적 문서 콘텐츠', () => {
     expect(text).toContain('기능 요청 시 API 전송');
     expect(text).toContain('기본 API 악용 방지 로그 최대 30일');
     expect(text).toContain('privacy@deepseek.com');
+    expect(text).toContain('스토리라인·채팅·선택지 생성, 대화 요약(대체 경로)');
+    expect(text).toContain('OpenAI, DeepSeek 또는 Google Gemini API');
+    expect(text).toContain('이미지 파일과 주소는 보내지 않음');
+    expect(text).toContain('회원 ID·이메일·기기 ID는 보내지 않음');
+    expect(text).toContain('미국 등 Google이 시설을 운영하는 국가');
   });
 
   it('개인정보 처리방침은 일본 오사카 리전의 서버와 R2 저장을 국외 이전으로 고지한다', () => {
@@ -429,11 +438,13 @@ describe('법적 문서 콘텐츠', () => {
       '2026-12-04 전에 개인 운영자 강동우(팀명 "김앤강")와 맺은 이용계약',
     );
     expect(text).toContain('v1.7 (2027-01-07 시행)');
+    expect(text).toContain('비회원 둘러보기 범위(제2조) 명시');
     expect(text).toContain('v1.6 (2026-12-14 시행, v1.5 내용 포함)');
     expect(text).toContain(
       'v1.5 (제1조, 제3조, 제16조와 운영자 승계 규정은 2026-12-04 시행, 나머지는 단독으로 시행하지 않고 v1.6에 합쳐 2026-12-14 시행)',
     );
     expect(text).not.toContain('2026-12-25');
+    expect(text).toContain('2027-01-07');
     expect(text).toContain('같은 날 나그네랩이 이어받습니다');
     expect(text).toContain('마이 화면 하단에서 확인할 수 있습니다');
   });
