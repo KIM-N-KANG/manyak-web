@@ -26,6 +26,8 @@ export const APP_PATH = {
   LOGIN_POPUP_COMPLETE: '/api/auth/popup-complete',
   TERMS: '/terms',
   PRIVACY: '/privacy',
+  /** 개인정보 처리방침 이전 판 열람 경로다. `version`은 `v1.14`처럼 문서 버전 표기를 그대로 쓴다. */
+  PRIVACY_VERSION: (version: string) => `/privacy/${version}`,
   /** 메신저 공유용 앱 안내 경로다. 미리보기 메타를 내고 앱 또는 플레이스토어로 보낸다. */
   APP: '/app',
   /** 공지 게시 푸시의 딥링크(`https://manyak.app/notices/{noticeId}`)와 같은 경로다. */

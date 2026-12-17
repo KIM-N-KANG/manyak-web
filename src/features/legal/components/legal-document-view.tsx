@@ -1,20 +1,30 @@
 'use client';
 
+import Link from 'next/link';
+
 import { LogoHeader } from '@/components/layout/logo-header';
 import { useTrackOnView } from '@/observability/analytics';
 
 import type { LegalDocument } from '../types';
 
+type LegalViewEvent = 'client_terms_viewed' | 'client_privacy_viewed';
+
 type LegalDocumentViewProps = {
   doc: LegalDocument;
-  viewEvent: 'client_terms_viewed' | 'client_privacy_viewed';
+  /** 현재 판 열람 이벤트. 이전 판 주소는 현재 판 열람 지표에 섞이지 않도록 넘기지 않는다. */
+  viewEvent?: LegalViewEvent;
 };
 
-export function LegalDocumentView({ doc, viewEvent }: LegalDocumentViewProps) {
-  useTrackOnView(viewEvent);
+function TrackLegalView({ event }: { event: LegalViewEvent }) {
+  useTrackOnView(event);
 
+  return null;
+}
+
+export function LegalDocumentView({ doc, viewEvent }: LegalDocumentViewProps) {
   return (
     <div className="flex h-full min-h-0 flex-col">
+      {viewEvent ? <TrackLegalView event={viewEvent} /> : null}
       <LogoHeader />
       <main className="min-h-0 flex-1 scroll-fade-b overflow-y-auto overscroll-contain p-4">
         <article className="flex flex-col gap-8">
@@ -23,6 +33,21 @@ export function LegalDocumentView({ doc, viewEvent }: LegalDocumentViewProps) {
             <p className="text-sm text-foreground-secondary">
               시행일 {doc.effectiveDate} · {doc.version}
             </p>
+            {doc.previousVersions ? (
+              <p className="text-sm text-foreground-secondary">
+                {doc.previousVersions.lead}{' '}
+                {doc.previousVersions.links.map((link, index) => (
+                  <span key={link.href}>
+                    {index > 0 ? ', ' : null}
+                    <Link
+                      href={link.href}
+                      className="underline underline-offset-2">
+                      {link.label}
+                    </Link>
+                  </span>
+                ))}
+              </p>
+            ) : null}
           </header>
           {doc.intro ? (
             <p className="whitespace-pre-line">{doc.intro}</p>

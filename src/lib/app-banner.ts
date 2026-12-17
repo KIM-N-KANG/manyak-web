@@ -81,6 +81,9 @@ const EXCLUDED_PATHS: readonly string[] = [
   APP_PATH.APP,
 ];
 
+/** 개인정보 처리방침 이전 판(`/privacy/v1.14` 등)도 같은 문서 화면이라 배너를 띄우지 않는다. */
+const EXCLUDED_PATH_PREFIXES: readonly string[] = [`${APP_PATH.PRIVACY}/`];
+
 /** iOS의 Safari, Chrome 외 브라우저다. 홈 화면 추가 안내가 맞지 않아 뺀다. */
 const IOS_OTHER_BROWSER_PATTERN = /(FxiOS|EdgiOS|Whale|OPiOS|GSA)\//;
 
@@ -102,7 +105,8 @@ export function resolveAppBannerVariant({
   if (
     isStandalone ||
     isSearchCrawler(userAgent) ||
-    EXCLUDED_PATHS.includes(pathname)
+    EXCLUDED_PATHS.includes(pathname) ||
+    EXCLUDED_PATH_PREFIXES.some((prefix) => pathname.startsWith(prefix))
   ) {
     return null;
   }
