@@ -180,7 +180,7 @@ describe('법적 문서 콘텐츠', () => {
       `이 방침은 ${PRIVACY_EFFECTIVE_DATE}부터 시행합니다.`,
     );
     expect(collectText(privacyContent)).toContain(
-      `v1.16 (${PRIVACY_EFFECTIVE_DATE} 시행): 채팅 중 인물 이미지 생성에 이용자가 올린 사진을 쓰지 않게 되어 OpenAI 이전 항목의 설명 정정`,
+      `v1.16 (${PRIVACY_EFFECTIVE_DATE} 시행): 채팅 중 인물 이미지 생성에 이용자가 올린 사진을 쓰지 않게 되어 OpenAI 이전 항목과 AI 처리 설명에서 해당 내용 삭제, 올린 사진은 공개 게시물 검수에만 보낸다는 점 명시`,
     );
     expect(collectText(privacyContent)).toContain(
       `v1.15 (${PRIVACY_V1_15_EFFECTIVE_DATE} 시행): 실제 처리에 맞춰 OpenAI의 위탁 업무에 채팅 응답 생성과 공개 게시물 검수`,
@@ -627,7 +627,7 @@ describe('법적 문서 콘텐츠', () => {
       }
     }
   });
-  it('개인정보 처리방침은 이용자가 올린 사진의 편집과 공개 게시물 검수를 고지한다', () => {
+  it('개인정보 처리방침은 이용자가 올린 사진을 공개 게시물 검수에만 보낸다고 고지한다', () => {
     const text = collectText(privacyContent);
 
     expect(text).toContain(
@@ -636,7 +636,13 @@ describe('법적 문서 콘텐츠', () => {
     expect(text).toContain(
       'OpenAI, L.L.C.: 스토리 구성, 채팅 응답과 인물 이미지 등 AI 콘텐츠 생성, 공개 게시물 검수',
     );
+    expect(text).not.toContain(
+      '채팅 중 인물 이미지를 만들 때는 이용자가 올린 인물 사진을 원본으로 OpenAI API에 보내 편집합니다.',
+    );
     expect(text).toContain(
+      '최근 대화를 TypeSafe API에 보냅니다. 공개를 신청한 스토리의 제작 내용과 이용자가 올린 사진은 OpenAI API로 검수하고, 실패하면 DeepSeek API로 대신 검수합니다.',
+    );
+    expect(collectText(privacyContentV1_15)).toContain(
       '채팅 중 인물 이미지를 만들 때는 이용자가 올린 인물 사진을 원본으로 OpenAI API에 보내 편집합니다.',
     );
   });
