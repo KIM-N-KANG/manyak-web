@@ -1,9 +1,14 @@
 import { describe, expect, it } from 'vitest';
 
 import { SITE_CONTACT_EMAIL } from '@/constants/site';
-import { privacyContent } from '@/features/legal/content/privacy-content';
+import {
+  PRIVACY_EFFECTIVE_DATE,
+  privacyContent,
+} from '@/features/legal/content/privacy-content';
+import { privacyContentV1_14 } from '@/features/legal/content/privacy-v1-14-content';
 import { termsContent } from '@/features/legal/content/terms-content';
 import type { LegalDocument } from '@/features/legal/types';
+import { getPreviousDate } from '@/features/legal/utils/get-previous-date';
 import { PUSH_CONSENT_NOTICE_COPY } from '@/features/my/_shared/constants/push-copy';
 
 function collectText(doc: LegalDocument): string {
@@ -163,12 +168,15 @@ describe('법적 문서 콘텐츠', () => {
     expect(text).not.toContain('손해를 배상할 책임이 없습니다');
   });
 
-  it('개인정보 처리방침은 확정된 시행일·버전과 법정 항목을 갖는다', () => {
+  it('개인정보 처리방침은 시행일·버전과 법정 항목을 갖는다', () => {
     expect(privacyContent.title).toBe('개인정보 처리방침');
-    expect(privacyContent.effectiveDate).toBe('2026-12-16');
-    expect(privacyContent.version).toBe('v1.14');
+    expect(privacyContent.effectiveDate).toBe(PRIVACY_EFFECTIVE_DATE);
+    expect(privacyContent.version).toBe('v1.15');
     expect(collectText(privacyContent)).toContain(
-      '이 방침은 2026-12-16부터 시행합니다.',
+      `이 방침은 ${PRIVACY_EFFECTIVE_DATE}부터 시행합니다.`,
+    );
+    expect(collectText(privacyContent)).toContain(
+      `v1.15 (${PRIVACY_EFFECTIVE_DATE} 시행): 실제 처리에 맞춰 OpenAI의 위탁 업무에 채팅 응답 생성과 공개 게시물 검수`,
     );
     expect(collectText(privacyContent)).toContain(
       'v1.14 (2026-12-16 시행): 운영 중인 AI 기능에 쓰는 Google LLC(Gemini API), Anthropic과 TypeSafe의 처리위탁과 국외 이전 고지',
@@ -347,7 +355,9 @@ describe('법적 문서 콘텐츠', () => {
     expect(text).toContain('기능 요청 시 API 전송');
     expect(text).toContain('기본 API 악용 방지 로그 최대 30일');
     expect(text).toContain('privacy@deepseek.com');
-    expect(text).toContain('스토리라인·채팅·선택지 생성, 대화 요약(대체 경로)');
+    expect(text).toContain(
+      '스토리라인·채팅·선택지 생성, 대화 요약과 공개 게시물 검수(대체 경로)',
+    );
     expect(text).toContain('OpenAI, DeepSeek 또는 Google Gemini API');
     expect(text).toContain('이미지 파일과 주소는 보내지 않음');
     expect(text).toContain('회원 ID·이메일·기기 ID는 보내지 않음');
@@ -469,24 +479,17 @@ describe('법적 문서 콘텐츠', () => {
     expect(text).not.toContain('개인 사이드 프로젝트');
   });
 
-  it('개인정보 처리방침은 Kakao 이메일 필수 동의와 성별, 출생연도 선택 수집을 항목, 목적, 보유기간으로 고지한다', () => {
+  it('개인정보 처리방침은 Kakao 이메일 필수 동의를 고지하고 수집하지 않는 성별, 출생연도 항목을 뺀다', () => {
     const text = collectText(privacyContent);
 
     expect(text).toContain('Kakao 로그인은 이메일(필수 동의)을 제공받습니다');
     expect(text).toContain('Google과 Apple 로그인은 제공되는 경우 이메일을');
+    expect(text).not.toContain('선택 프로필 정보: 가입 후');
+    expect(text).not.toContain('선택 정보(성별, 출생연도)');
+    expect(text).not.toContain('성별과 출생연도는 선택 항목이며');
     expect(text).toContain(
-      '선택 프로필 정보: 가입 후 이용자가 직접 입력하는 성별과 출생연도(선택)',
+      '서비스에서 수집하지 않는 선택 프로필 정보(성별, 출생연도)의 항목, 목적과 보유기간 삭제',
     );
-    expect(text).toContain(
-      '제공하거나 입력하지 않아도 서비스 이용에 제한이 없습니다',
-    );
-    expect(text).toContain(
-      '서비스 이용 통계·분석, 서비스 개선과 맞춤 콘텐츠 추천',
-    );
-    expect(text).toContain(
-      '선택 정보(성별, 출생연도): 회원 탈퇴 시까지 보유하고, 탈퇴 처리 시 지체 없이 파기',
-    );
-    expect(text).toContain('성별과 출생연도는 선택 항목이며');
     expect(text).toContain(
       'Kakao 로그인의 성별과 연령대(선택 동의) 처리 항목 삭제',
     );
@@ -616,5 +619,39 @@ describe('법적 문서 콘텐츠', () => {
         expect(section.blocks.length).toBeGreaterThan(0);
       }
     }
+  });
+  it('개인정보 처리방침은 이용자가 올린 사진의 편집과 공개 게시물 검수를 고지한다', () => {
+    const text = collectText(privacyContent);
+
+    expect(text).toContain(
+      '생성된 이미지, 이용자가 올린 표지와 인물 사진, 이미지 저장 경로',
+    );
+    expect(text).toContain(
+      'OpenAI, L.L.C.: 스토리 구성, 채팅 응답과 인물 이미지 등 AI 콘텐츠 생성, 공개 게시물 검수',
+    );
+    expect(text).toContain(
+      '채팅 중 인물 이미지를 만들 때는 이용자가 올린 인물 사진을 원본으로 OpenAI API에 보내 편집합니다.',
+    );
+  });
+
+  it('개인정보 처리방침 현재 판은 v1.14 이전 판 주소로 연결하고 v1.14 본문은 게시 당시 그대로 둔다', () => {
+    expect(privacyContent.previousVersions?.lead).toBe('이전 처리방침 보기:');
+    expect(privacyContent.previousVersions?.links).toEqual([
+      {
+        label: `v1.14 (2026-12-16 ~ ${getPreviousDate(PRIVACY_EFFECTIVE_DATE)})`,
+        href: '/privacy/v1.14',
+      },
+    ]);
+
+    expect(privacyContentV1_14.effectiveDate).toBe('2026-12-16');
+    expect(privacyContentV1_14.version).toBe('v1.14');
+    expect(privacyContentV1_14.previousVersions).toBeUndefined();
+    expect(collectText(privacyContentV1_14)).toContain(
+      '이 방침은 2026-12-16부터 시행합니다.',
+    );
+    expect(collectText(privacyContentV1_14)).toContain(
+      '선택 프로필 정보: 가입 후 이용자가 직접 입력하는 성별과 출생연도(선택)',
+    );
+    expect(collectText(privacyContentV1_14)).not.toContain('v1.15');
   });
 });
