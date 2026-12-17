@@ -21,7 +21,7 @@ describe('법적 문서 콘텐츠', () => {
   it('약관은 확정된 시행일·버전과 주요 조항을 갖는다', () => {
     expect(termsContent.title).toBe('서비스 이용약관');
     expect(termsContent.effectiveDate).toBe('2027-01-15');
-    expect(termsContent.version).toBe('v1.8');
+    expect(termsContent.version).toBe('v1.9');
 
     const headings = termsContent.sections.map((section) => section.heading);
 
@@ -453,6 +453,10 @@ describe('법적 문서 콘텐츠', () => {
 
     expect(text).toContain('나그네랩(대표 강경현, 이하 "운영자")');
     expect(text).toContain('이 약관은 2027-01-15부터 시행합니다.');
+    expect(text).toContain('v1.9 (2027-01-15 시행)');
+    expect(text).toContain(
+      '문의처로 요청한 앱 구매분 청약철회에서 3영업일 안에 앱 마켓 환불이 확인되지 않을 때 운영자의 직접 환급과 환급 지연 시 지연배상금 지급, 직접 환급분의 이프 회수, 앱 마켓에서도 환불된 경우 회원의 반환 신설',
+    );
     expect(text).not.toContain('이 약관은 2027-01-07부터 시행합니다.');
     expect(text).toContain('v1.8 (2027-01-15 시행)');
     expect(text).toContain(
@@ -624,6 +628,12 @@ describe('법적 문서 콘텐츠', () => {
 
     expect(collectText(privacyContent)).toContain(
       '문의처 이메일(contact@manyak.app)의 Gmail 전달',
+    );
+  });
+
+  it('약관은 앱 구매분 청약철회 시 운영자의 직접 환급과 중복 환불금 반환을 정한다', () => {
+    expect(collectText(termsContent)).toContain(
+      '문의처로 청약철회를 요청한 경우 운영자는 청약철회일부터 3영업일 이내에 앱 마켓의 환불이 확인되지 않으면 결제 금액을 직접 환급하며, 환급을 지연한 경우에는 관련 법령에 따른 지연배상금을 지급합니다. 직접 환급한 구매분의 이프는 잔액에서 회수합니다. 운영자가 직접 환급한 뒤 앱 마켓에서도 같은 구매가 환불되면 회원은 운영자에게서 받은 금액을 돌려주어야 합니다.',
     );
   });
 
