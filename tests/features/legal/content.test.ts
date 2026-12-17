@@ -20,7 +20,7 @@ function collectText(doc: LegalDocument): string {
 describe('법적 문서 콘텐츠', () => {
   it('약관은 확정된 시행일·버전과 주요 조항을 갖는다', () => {
     expect(termsContent.title).toBe('서비스 이용약관');
-    expect(termsContent.effectiveDate).toBe('YYYY-MM-DD');
+    expect(termsContent.effectiveDate).toBe('2027-01-15');
     expect(termsContent.version).toBe('v1.9');
 
     const headings = termsContent.sections.map((section) => section.heading);
@@ -452,8 +452,8 @@ describe('법적 문서 콘텐츠', () => {
     const text = collectText(termsContent);
 
     expect(text).toContain('나그네랩(대표 강경현, 이하 "운영자")');
-    expect(text).toContain('이 약관은 YYYY-MM-DD부터 시행합니다.');
-    expect(text).toContain('v1.9 (YYYY-MM-DD 시행)');
+    expect(text).toContain('이 약관은 2027-01-15부터 시행합니다.');
+    expect(text).toContain('v1.9 (2027-01-15 시행)');
     expect(text).toContain(
       '문의처로 요청한 앱 구매분 청약철회에서 3영업일 안에 앱 마켓 환불이 확인되지 않을 때 운영자의 직접 환급과 환급 지연 시 지연배상금 지급, 직접 환급분의 이프 회수, 앱 마켓에서도 환불된 경우 회원의 반환 신설',
     );

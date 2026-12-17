@@ -1,6 +1,6 @@
 import type { LegalDocument } from '../types';
 
-const TERMS_EFFECTIVE_DATE = 'YYYY-MM-DD';
+const TERMS_EFFECTIVE_DATE = '2027-01-15';
 
 /**
  * 서비스 이용약관 본문. 이 파일이 정본이며 별도 마크다운 원본은 두지 않는다.
