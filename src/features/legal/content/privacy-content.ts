@@ -2,6 +2,7 @@ import { APP_PATH } from '@/constants/app-path';
 
 import type { LegalDocument } from '../types';
 import { getPreviousDate } from '../utils/get-previous-date';
+import { PRIVACY_V1_15_EFFECTIVE_DATE } from './privacy-v1-15-content';
 
 /**
  * 개인정보 처리방침 본문. 이 파일이 정본이며 별도 마크다운 원본은 두지 않는다.
@@ -13,20 +14,24 @@ import { getPreviousDate } from '../utils/get-previous-date';
  * 개정하면 지금 판 본문을 `privacy-v{버전}-content.ts`로 그대로 옮기고 `/privacy/{버전}` 이전 판 주소와 `previousVersions` 링크를 더한다.
  */
 /**
- * v1.15 시행일(YYYY-MM-DD). 게시하는 날(운영 반영일)로 채운다.
- * 머리말의 시행일, 이전 판 v1.14의 적용 종료일(이 날짜의 전날), 부칙과 변경 이력이 모두 이 값을 쓴다.
+ * v1.16 시행일(YYYY-MM-DD). 게시하는 날(운영 반영일)로 채운다.
+ * 머리말의 시행일, 이전 판 v1.15의 적용 종료일(이 날짜의 전날), 부칙과 변경 이력이 모두 이 값을 쓴다.
  */
-export const PRIVACY_EFFECTIVE_DATE = '2026-12-17';
+export const PRIVACY_EFFECTIVE_DATE = 'YYYY-MM-DD';
 
 export const privacyContent: LegalDocument = {
   title: '개인정보 처리방침',
   effectiveDate: PRIVACY_EFFECTIVE_DATE,
-  version: 'v1.15',
+  version: 'v1.16',
   previousVersions: {
     lead: '이전 처리방침 보기:',
     links: [
       {
-        label: `v1.14 (2026-12-16 ~ ${getPreviousDate(PRIVACY_EFFECTIVE_DATE)})`,
+        label: `v1.15 (${PRIVACY_V1_15_EFFECTIVE_DATE} ~ ${getPreviousDate(PRIVACY_EFFECTIVE_DATE)})`,
+        href: APP_PATH.PRIVACY_VERSION('v1.15'),
+      },
+      {
+        label: `v1.14 (2026-12-16 ~ ${getPreviousDate(PRIVACY_V1_15_EFFECTIVE_DATE)})`,
         href: APP_PATH.PRIVACY_VERSION('v1.14'),
       },
     ],
@@ -219,7 +224,7 @@ export const privacyContent: LegalDocument = {
             'Oracle Corporation (일본, oracle.com/kr/legal/privacy): 회원 정보, 스토리와 채팅 등 서비스 데이터, 접속과 이용 기록, 서버 로그 / 서버, 데이터베이스, 캐시 운영과 저장 / 서비스 이용 시 네트워크 전송과 상시 저장 / 제4항 보유기간 종료 시까지',
             'Vercel, Inc. (일본(오사카 리전에서 처리), 미국, privacy@vercel.com): 웹 요청, IP·브라우저·세션 정보와 요청에 포함된 서비스 데이터 / 웹 호스팅·BFF 처리 / 서비스 이용 시 네트워크 전송 / 운영자 프로젝트에서 목적 달성 시까지, 운영자가 보관하는 데이터는 최대 1년',
             'Cloudflare, Inc. (미국 및 접속지 인접 네트워크, 아시아 태평양 지역(R2 저장), privacyquestions@cloudflare.com): IP 주소, 도메인·요청·기기·보안 정보, 업로드 이미지 파일과 데이터베이스 백업, 문의처 이메일로 보낸 메일의 발신 이메일 주소와 내용 / DNS·트래픽 중계·보안, 파일과 백업 저장, 문의처 이메일 전달 / 서비스 접속 시 네트워크 전송과 상시 저장, 이용자가 문의처로 이메일을 보낼 때 전송 / 네트워크 정보는 제공자 보안·네트워크 로그 정책 또는 위탁계약 종료 시까지, 이미지 파일은 제4항 보유기간 종료 시까지, 데이터베이스 백업은 최대 7일, 이메일과 전달 기록은 전달 처리와 제공자 로그 정책에 따른 기간까지',
-            'OpenAI, L.L.C. (미국, privacy.openai.com): 스토리 설정·인물 정보·채팅 맥락·이미지 프롬프트와 AI 응답, 공개를 신청한 스토리의 제작 내용, 이용자가 올린 사진(표지, 인물 이미지) / 텍스트·이미지 생성(채팅 중 인물 이미지를 만들 때 이용자가 올린 인물 사진을 원본으로 편집), 공개 게시물 검수 / AI 기능 요청 시, 스토리 공개를 신청할 때 API 전송 / 기본 API 악용 방지 로그 최대 30일(법령상 예외 제외), API 입력·출력은 기본적으로 OpenAI 모델 훈련에 사용되지 않음',
+            'OpenAI, L.L.C. (미국, privacy.openai.com): 스토리 설정·인물 정보·채팅 맥락·이미지 프롬프트와 AI 응답, 공개를 신청한 스토리의 제작 내용, 이용자가 올린 사진(표지, 인물 이미지) / 텍스트·이미지 생성, 공개 게시물 검수(이용자가 올린 사진은 공개 게시물 검수에만 보냄) / AI 기능 요청 시, 스토리 공개를 신청할 때 API 전송 / 기본 API 악용 방지 로그 최대 30일(법령상 예외 제외), API 입력·출력은 기본적으로 OpenAI 모델 훈련에 사용되지 않음',
             'Hangzhou DeepSeek Artificial Intelligence Co., Ltd. (중국, privacy@deepseek.com): 스토리 설정·채팅 메시지·대화 맥락과 AI 응답, 공개를 신청한 스토리의 제작 내용과 이용자가 올린 사진(표지, 인물 이미지) / 스토리라인·채팅·선택지 생성, 대화 요약과 공개 게시물 검수(대체 경로) / AI 기능 요청 시, 공개 게시물 검수를 OpenAI로 처리하지 못해 대체 경로로 넘어갈 때 API 전송 / 제공자의 처리 목적 달성 또는 관련 법령상 기간까지. 제공자 정책상 네트워크 로그는 6개월 이상 보관될 수 있으며 모델 최적화·훈련 이용 거부 요청이 가능함',
             'Anthropic, PBC (미국, privacy@anthropic.com): 기존 대화 요약, 아직 요약하지 않은 채팅 메시지와 AI 응답(이용자가 정한 주인공·페르소나 이름이 포함될 수 있으며, 회원 ID·이메일·기기 ID는 보내지 않음) / 채팅 대화 요약 생성 / 채팅이 일정 턴 수만큼 진행되어 대화 요약을 갱신할 때 API 전송 / API 입력과 출력은 받거나 생성한 날부터 30일 안에 삭제. 다만 이용 정책 위반으로 표시된 경우 최대 2년',
             'TypeSafe AI, Inc. (미국, privacy@typesafe.ai): 대사한 인물의 이름, 제작자가 등록한 그 인물의 이미지 이름, 직전 2턴과 이번 턴의 이용자 메시지와 AI 응답(이미지 파일과 주소는 보내지 않음)(이용자가 정한 주인공·페르소나 이름이 포함될 수 있으며, 회원 ID·이메일·기기 ID는 보내지 않음) / 채팅 중 인물 이미지 선택 / 등록된 이미지가 2장 이상인 인물이 대사한 채팅 턴마다 API 전송 / 위탁계약 기간 동안 서비스 제공에 필요한 기간까지. 다만 제공자 약관에 따라 부정 이용과 악용 감시, 법령 준수에 필요한 범위에서는 정해진 기한 없이 보관될 수 있음',
@@ -450,7 +455,8 @@ export const privacyContent: LegalDocument = {
         {
           type: 'list',
           items: [
-            `v1.15 (${PRIVACY_EFFECTIVE_DATE} 시행): 실제 처리에 맞춰 OpenAI의 위탁 업무에 채팅 응답 생성과 공개 게시물 검수, DeepSeek의 위탁 업무에 공개 게시물 검수(대체 경로) 추가, OpenAI와 DeepSeek로 이전하는 항목에 공개를 신청한 스토리의 제작 내용과 이용자가 올린 사진(표지, 인물 이미지) 추가, 스토리 제작 정보에 이용자가 올린 표지와 인물 사진 추가, AI 처리 설명에 채팅 인물 이미지 편집과 공개 게시물 검수 반영, 서비스에서 수집하지 않는 선택 프로필 정보(성별, 출생연도)의 항목, 목적과 보유기간 삭제`,
+            `v1.16 (${PRIVACY_EFFECTIVE_DATE} 시행): 채팅 중 인물 이미지 생성에 이용자가 올린 사진을 쓰지 않게 되어 OpenAI 이전 항목의 설명 정정`,
+            `v1.15 (${PRIVACY_V1_15_EFFECTIVE_DATE} 시행): 실제 처리에 맞춰 OpenAI의 위탁 업무에 채팅 응답 생성과 공개 게시물 검수, DeepSeek의 위탁 업무에 공개 게시물 검수(대체 경로) 추가, OpenAI와 DeepSeek로 이전하는 항목에 공개를 신청한 스토리의 제작 내용과 이용자가 올린 사진(표지, 인물 이미지) 추가, 스토리 제작 정보에 이용자가 올린 표지와 인물 사진 추가, AI 처리 설명에 채팅 인물 이미지 편집과 공개 게시물 검수 반영, 서비스에서 수집하지 않는 선택 프로필 정보(성별, 출생연도)의 항목, 목적과 보유기간 삭제`,
             'v1.14 (2026-12-16 시행): 운영 중인 AI 기능에 쓰는 Google LLC(Gemini API), Anthropic과 TypeSafe의 처리위탁과 국외 이전 고지, DeepSeek의 대화 요약(대체 경로) 업무 추가, AI 처리 설명에 세 제공자 반영',
             'v1.13 (2026-12-14 시행): Apple 로그인의 처리 항목(제공자 계정 식별자, 이메일과 중계 이메일 주소, 암호화한 갱신 토큰), 수집 방법, 목적과 탈퇴 시 토큰 철회와 파기 추가, Google Play와 App Store 앱 결제의 구매 정보, 수집 방법과 구매 토큰 보유기간 반영, 구매와 회원 연결을 위하여 Apple과 Google에 전달하는 회원 공개 식별자와 그 해시값, Apple과 Google의 처리 지위 고지, Google Cloud Pub/Sub의 결제 알림 전달 위탁과 국외 이전 고지, iOS 앱을 적용 서비스에 추가하고 iOS 단말 저장, 푸시 알림과 광고성 정보 수신 동의 고지, Android와 iOS 앱의 Firebase Crashlytics 오류 수집, Firebase Cloud Messaging과 Apple 푸시 알림 서비스의 위탁과 국외 이전 고지, iOS 앱의 Amplitude 앱 공급업체 식별자(IDFV) 전송 고지, Kakao 로그인의 성별과 연령대(선택 동의) 처리 항목 삭제, Slack 운영 알림의 위탁과 국외 이전 범위를 가입, 결제와 환불, 신고, 검수 보류로 확대, IP 주소 기반 접속 국가 추정 추가, 결제 주문과 스토리 제출본에 요청 정보(플랫폼, 국가 코드, 언어 코드, 앱 또는 웹 버전) 저장 추가',
             'v1.12 (2026-12-04 시행): 개인정보처리자, 개인정보 보호책임자와 광고성 정보 전송자를 사업자 나그네랩(대표 강경현)으로 변경하고 개인정보 이전과 이전받는 자의 주소와 연락처, 거부 방법 안내, 사업자 정보 미등록 문구 삭제, 문의처 이메일을 contact@manyak.app으로 변경하고 Cloudflare의 이메일 전달 위탁과 국외 이전 고지, Kakao 로그인의 이메일(필수 동의)과 성별, 연령대(선택 동의), 가입 후 직접 입력하는 성별과 출생연도(선택)의 처리 항목, 목적과 보유기간 추가',
