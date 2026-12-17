@@ -453,7 +453,7 @@ describe('법적 문서 콘텐츠', () => {
 
     expect(text).toContain('나그네랩(대표 강경현, 이하 "운영자")');
     expect(text).toContain('이 약관은 YYYY-MM-DD부터 시행합니다.');
-    expect(text).toContain('v1.9 (시행일 확정 후 기재)');
+    expect(text).toContain('v1.9 (YYYY-MM-DD 시행)');
     expect(text).not.toContain('이 약관은 2027-01-07부터 시행합니다.');
     expect(text).toContain('v1.8 (2027-01-15 시행)');
     expect(text).toContain(
