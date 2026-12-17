@@ -84,6 +84,9 @@ const PUBLIC_LEGAL_PATHS: readonly string[] = [
   APP_PATH.PRIVACY,
 ];
 
+/** 개인정보 처리방침 이전 판(`/privacy/v1.14` 등)도 공개 법적 문서로 본다. */
+const PUBLIC_LEGAL_PATH_PREFIXES: readonly string[] = [`${APP_PATH.PRIVACY}/`];
+
 /**
  * 이 문서를 뒤로가기·앞으로가기로 불러왔는지 판정한다.
  *
@@ -242,7 +245,9 @@ function useConsentGate() {
   });
   const consent =
     consentsQuery.data?.status === 200 ? consentsQuery.data.data : undefined;
-  const isPublicLegalPath = PUBLIC_LEGAL_PATHS.includes(pathname);
+  const isPublicLegalPath =
+    PUBLIC_LEGAL_PATHS.includes(pathname) ||
+    PUBLIC_LEGAL_PATH_PREFIXES.some((prefix) => pathname.startsWith(prefix));
   // 대기 조회가 404여도 탭 표시는 지우지 않는다. 인앱 팝업 로그인 중인 원래 탭이 팝업의
   // 동의 필요 알림으로 다시 불러와진 뒤 시트를 이어 가야 한다.
   const signupQuery = useQuery({
