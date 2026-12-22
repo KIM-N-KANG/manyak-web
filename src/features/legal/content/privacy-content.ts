@@ -17,7 +17,7 @@ import { PRIVACY_V1_15_EFFECTIVE_DATE } from './privacy-v1-15-content';
  * v1.16 시행일(YYYY-MM-DD). 게시하는 날(운영 반영일)로 채운다.
  * 머리말의 시행일, 이전 판 v1.15의 적용 종료일(이 날짜의 전날), 부칙과 변경 이력이 모두 이 값을 쓴다.
  */
-export const PRIVACY_EFFECTIVE_DATE = 'YYYY-MM-DD';
+export const PRIVACY_EFFECTIVE_DATE = '2026-12-23';
 
 export const privacyContent: LegalDocument = {
   title: '개인정보 처리방침',
