@@ -6,6 +6,10 @@ import {
   privacyContent,
 } from '@/features/legal/content/privacy-content';
 import { privacyContentV1_14 } from '@/features/legal/content/privacy-v1-14-content';
+import {
+  PRIVACY_V1_15_EFFECTIVE_DATE,
+  privacyContentV1_15,
+} from '@/features/legal/content/privacy-v1-15-content';
 import { termsContent } from '@/features/legal/content/terms-content';
 import type { LegalDocument } from '@/features/legal/types';
 import { getPreviousDate } from '@/features/legal/utils/get-previous-date';
@@ -171,12 +175,15 @@ describe('법적 문서 콘텐츠', () => {
   it('개인정보 처리방침은 시행일·버전과 법정 항목을 갖는다', () => {
     expect(privacyContent.title).toBe('개인정보 처리방침');
     expect(privacyContent.effectiveDate).toBe(PRIVACY_EFFECTIVE_DATE);
-    expect(privacyContent.version).toBe('v1.15');
+    expect(privacyContent.version).toBe('v1.16');
     expect(collectText(privacyContent)).toContain(
       `이 방침은 ${PRIVACY_EFFECTIVE_DATE}부터 시행합니다.`,
     );
     expect(collectText(privacyContent)).toContain(
-      `v1.15 (${PRIVACY_EFFECTIVE_DATE} 시행): 실제 처리에 맞춰 OpenAI의 위탁 업무에 채팅 응답 생성과 공개 게시물 검수`,
+      `v1.16 (${PRIVACY_EFFECTIVE_DATE} 시행): 채팅 중 인물 이미지 생성에 이용자가 올린 사진을 쓰지 않게 되어 OpenAI 이전 항목과 AI 처리 설명에서 해당 내용 삭제, 올린 사진은 공개 게시물 검수에만 보낸다는 점 명시`,
+    );
+    expect(collectText(privacyContent)).toContain(
+      `v1.15 (${PRIVACY_V1_15_EFFECTIVE_DATE} 시행): 실제 처리에 맞춰 OpenAI의 위탁 업무에 채팅 응답 생성과 공개 게시물 검수`,
     );
     expect(collectText(privacyContent)).toContain(
       'v1.14 (2026-12-16 시행): 운영 중인 AI 기능에 쓰는 Google LLC(Gemini API), Anthropic과 TypeSafe의 처리위탁과 국외 이전 고지',
@@ -620,7 +627,7 @@ describe('법적 문서 콘텐츠', () => {
       }
     }
   });
-  it('개인정보 처리방침은 이용자가 올린 사진의 편집과 공개 게시물 검수를 고지한다', () => {
+  it('개인정보 처리방침은 이용자가 올린 사진을 공개 게시물 검수에만 보낸다고 고지한다', () => {
     const text = collectText(privacyContent);
 
     expect(text).toContain(
@@ -629,19 +636,41 @@ describe('법적 문서 콘텐츠', () => {
     expect(text).toContain(
       'OpenAI, L.L.C.: 스토리 구성, 채팅 응답과 인물 이미지 등 AI 콘텐츠 생성, 공개 게시물 검수',
     );
+    expect(text).not.toContain(
+      '채팅 중 인물 이미지를 만들 때는 이용자가 올린 인물 사진을 원본으로 OpenAI API에 보내 편집합니다.',
+    );
     expect(text).toContain(
+      '최근 대화를 TypeSafe API에 보냅니다. 공개를 신청한 스토리의 제작 내용과 이용자가 올린 사진은 OpenAI API로 검수하고, 실패하면 DeepSeek API로 대신 검수합니다.',
+    );
+    expect(collectText(privacyContentV1_15)).toContain(
       '채팅 중 인물 이미지를 만들 때는 이용자가 올린 인물 사진을 원본으로 OpenAI API에 보내 편집합니다.',
     );
   });
 
-  it('개인정보 처리방침 현재 판은 v1.14 이전 판 주소로 연결하고 v1.14 본문은 게시 당시 그대로 둔다', () => {
+  it('개인정보 처리방침 현재 판은 v1.15, v1.14 이전 판 주소로 연결하고 이전 판 본문은 게시 당시 그대로 둔다', () => {
     expect(privacyContent.previousVersions?.lead).toBe('이전 처리방침 보기:');
     expect(privacyContent.previousVersions?.links).toEqual([
       {
-        label: `v1.14 (2026-12-16 ~ ${getPreviousDate(PRIVACY_EFFECTIVE_DATE)})`,
+        label: `v1.15 (${PRIVACY_V1_15_EFFECTIVE_DATE} ~ ${getPreviousDate(PRIVACY_EFFECTIVE_DATE)})`,
+        href: '/privacy/v1.15',
+      },
+      {
+        label: `v1.14 (2026-12-16 ~ ${getPreviousDate(PRIVACY_V1_15_EFFECTIVE_DATE)})`,
         href: '/privacy/v1.14',
       },
     ]);
+    expect(collectText(privacyContent)).toContain(
+      '텍스트·이미지 생성, 공개 게시물 검수(이용자가 올린 사진은 공개 게시물 검수에만 보냄)',
+    );
+
+    expect(privacyContentV1_15.version).toBe('v1.15');
+    expect(privacyContentV1_15.effectiveDate).toBe(
+      PRIVACY_V1_15_EFFECTIVE_DATE,
+    );
+    expect(collectText(privacyContentV1_15)).toContain(
+      '텍스트·이미지 생성(채팅 중 인물 이미지를 만들 때 이용자가 올린 인물 사진을 원본으로 편집), 공개 게시물 검수',
+    );
+    expect(collectText(privacyContentV1_15)).not.toContain('v1.16');
 
     expect(privacyContentV1_14.effectiveDate).toBe('2026-12-16');
     expect(privacyContentV1_14.version).toBe('v1.14');

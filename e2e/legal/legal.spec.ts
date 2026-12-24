@@ -57,21 +57,26 @@ test.describe('약관·개인정보 처리방침', () => {
     ).toHaveCount(0);
     await expect(header.getByText('개인정보 처리방침')).toHaveCount(0);
   });
-  test('현재 개인정보 처리방침에서 이전 판 v1.14를 열 수 있다', async ({
+  test('현재 개인정보 처리방침에서 이전 판 v1.15와 v1.14를 열 수 있다', async ({
     page,
   }) => {
     await page.goto('/privacy');
 
     await expect(
-      page.getByText(`시행일 ${privacyContent.effectiveDate} · v1.15`),
+      page.getByText(`시행일 ${privacyContent.effectiveDate} · v1.16`),
     ).toBeVisible();
+    await page.getByRole('link', { name: /^v1\.15 \(/ }).click();
+
+    await expect(page).toHaveURL(/\/privacy\/v1\.15$/);
+    await expect(page.getByText(/^시행일 .+ · v1\.15$/)).toBeVisible();
+    // 이전 판은 게시 당시 그대로라 v1.15가 걸어 두었던 v1.14 링크만 남는다.
+    await expect(page.getByRole('link', { name: /^v1\.14 \(/ })).toBeVisible();
+    await expect(page.getByRole('link', { name: /^v1\.15 \(/ })).toHaveCount(0);
+
+    await page.goto('/privacy');
     await page.getByRole('link', { name: /^v1\.14 \(2026-12-16 ~ / }).click();
 
     await expect(page).toHaveURL(/\/privacy\/v1\.14$/);
-    await expect(
-      page.getByRole('heading', { level: 1, name: '개인정보 처리방침' }),
-    ).toBeVisible();
     await expect(page.getByText('시행일 2026-12-16 · v1.14')).toBeVisible();
-    await expect(page.getByText('이전 처리방침 보기:')).toHaveCount(0);
   });
 });
