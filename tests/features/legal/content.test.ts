@@ -29,8 +29,8 @@ function collectText(doc: LegalDocument): string {
 describe('법적 문서 콘텐츠', () => {
   it('약관은 확정된 시행일·버전과 주요 조항을 갖는다', () => {
     expect(termsContent.title).toBe('서비스 이용약관');
-    expect(termsContent.effectiveDate).toBe('2026-12-14');
-    expect(termsContent.version).toBe('v1.6');
+    expect(termsContent.effectiveDate).toBe('2027-01-07');
+    expect(termsContent.version).toBe('v1.7');
 
     const headings = termsContent.sections.map((section) => section.heading);
 
@@ -135,9 +135,8 @@ describe('법적 문서 콘텐츠', () => {
     expect(text).toContain(
       '해당 구매분의 이프 중 남은 이프를 잔액에서 회수합니다',
     );
-    expect(text).not.toContain('앱 마켓의 환불 정책을 부정하게 이용한 경우');
-    expect(text).not.toContain('부당하게 환불받은 금액');
-    expect(text).not.toContain('부정 환불');
+    expect(text).toContain('앱 마켓의 환불 정책을 부정하게 이용한 경우');
+    expect(text).toContain('부당하게 환불받은 금액');
     expect(text).toContain(
       '앱에서 잘못 낸 대금은 아래 앱 구매분의 청약철회와 환불 절차로 환급합니다',
     );
@@ -451,18 +450,18 @@ describe('법적 문서 콘텐츠', () => {
     const text = collectText(termsContent);
 
     expect(text).toContain('나그네랩(대표 강경현, 이하 "운영자")');
-    expect(text).toContain(
-      '이 약관은 2026-12-14부터 시행합니다. 다만 운영자를 나그네랩으로 바꾸는 제1조, 제3조, 제16조와 다음 문단의 승계 규정은 2026-12-04부터 시행하며, 그날부터 이 약관 시행 전까지는 v1.4 약관의 같은 조항을 이 약관의 해당 조항으로 갈음합니다.',
-    );
+    expect(text).toContain('이 약관은 2027-01-07부터 시행합니다.');
     expect(text).toContain(
       '2026-12-04 전에 개인 운영자 강동우(팀명 "김앤강")와 맺은 이용계약',
     );
+    expect(text).toContain('v1.7 (2027-01-07 시행)');
+    expect(text).toContain('비회원 둘러보기 범위(제2조) 명시');
     expect(text).toContain('v1.6 (2026-12-14 시행, v1.5 내용 포함)');
     expect(text).toContain(
       'v1.5 (제1조, 제3조, 제16조와 운영자 승계 규정은 2026-12-04 시행, 나머지는 단독으로 시행하지 않고 v1.6에 합쳐 2026-12-14 시행)',
     );
     expect(text).not.toContain('2026-12-25');
-    expect(text).not.toContain('2027-01-07');
+    expect(text).toContain('2027-01-07');
     expect(text).toContain('같은 날 나그네랩이 이어받습니다');
     expect(text).toContain('마이 화면 하단에서 확인할 수 있습니다');
   });
